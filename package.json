@@ -1,0 +1,14 @@
+{
+  "name": "scholarmatch",
+  "private": true,
+  "workspaces": [
+    "client",
+    "shared",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=client run dev",
+    "build": "npm --workspace=client run build",
+    "test": "npm --workspace=shared run test && npm --workspace=server run test"
+  }
+}

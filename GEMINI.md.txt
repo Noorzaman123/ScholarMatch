@@ -1,0 +1,40 @@
+# ScholarMatch: project rules
+
+## What we're building
+ScholarMatch is a scholarship discovery and eligibility-matching web app (university project).
+Students build a profile, see scholarships matched by RULE-BASED logic (criteria met / missing / unknown),
+get AI plain-language explanations, and track applications and deadlines.
+
+## Stack (do not add other libraries without asking)
+- Frontend: React + Vite + Tailwind CSS, react-router-dom, axios. JavaScript (no TypeScript).
+- Backend: Node.js + Express, Mongoose, MongoDB Atlas (free M0).
+- Auth: JWT + bcrypt. Validation: zod.
+- AI: OpenAI-compatible wrapper in server/services/llm.js. Provider/model/baseURL/key come from .env
+  (Gemini, Groq, OpenRouter :free, or Ollama). Never hardcode a provider.
+- PDF text: pdf-parse.
+
+## Architecture rules
+- The CODE decides eligibility (matchEngine, pure functions, unit-tested).
+  AI only extracts data and explains results. AI never decides eligible/not eligible.
+- Missing data = "unknown", never guess.
+- AI output must be validated with zod and retried once on failure.
+- Scholarship data is synced into MongoDB (cache). The app only reads from MongoDB, never live APIs.
+- Each scholarship keeps: source, externalId, sourceUrl, contentHash, lastFetchedAt, lastVerified, status.
+- Always show "guide only, check the official site" disclaimer.
+
+## Code rules
+- Secrets only in .env (provide .env.example). Never commit .env.
+- Small files, clear folders: routes/, controllers/, models/, middleware/, services/, utils/.
+- Consistent JSON errors: { message }. Use async error handling middleware.
+- Work in small steps. Show a plan first. Do not build features I didn't ask for.
+- Free-tier friendly: avoid unnecessary AI calls; cache AI results.
+
+## Current phase: NO database, NO API keys
+- Frontend runs fully on a mock data layer. All data access goes through client/src/api/*.js.
+  A flag VITE_USE_MOCK=true (default) uses mock implementations (localStorage + JSON files);
+  false calls the real backend later. Components must never know which is used.
+- Mock data lives in client/src/mocks/ (scholarships.json with 20 realistic international
+  scholarships, null where unknown).
+- Core logic goes in shared/ as pure ESM JavaScript with vitest tests, so both client (mock mode)
+  and server (later) import the same code.
+- The backend may be scaffolded but must start without MongoDB/keys (no crash if env is missing).
