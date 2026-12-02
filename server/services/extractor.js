@@ -1,152 +1,112 @@
 import { z } from 'zod';
-import { callLLM } from './llm.js';
+import { STUDY_LEVELS } from '../models/Scholarship.js';
+import { callLlmJson } from './llm.js';
 
-export const DEGREE_LEVEL_VALUES = ['bachelors', 'masters', 'phd', 'postdoc'];
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export const CriteriaSchema = z.object({
-  minGpa: z.number().min(0).max(4).nullable(),
-  minIelts: z.number().min(0).max(9).nullable(),
-  degreeLevels: z.array(z.enum(DEGREE_LEVEL_VALUES)).nullable(),
-  fields: z.array(z.string().min(1)).nullable(),
-  nationalities: z.array(z.string().min(1)).nullable(),
+export function isValidIsoDate(value) {
+  if (typeof value !== 'string' || !ISO_DATE_RE.test(value)) {
+    return false;
+  }
+  const [year, month, day] = value.split('-').map(Number);
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return (
+    dt.getUTCFullYear() === year &&
+    dt.getUTCMonth() === month - 1 &&
+    dt.getUTCDate() === day
+  );
+}
+
+export const IsoDateStringOrNull = z
+  .string()
+  .refine(isValidIsoDate, {
+    message: 'deadline must be a valid YYYY-MM-DD date',
+  })
+  .nullable();
+
+export const LanguageRequirementSchema = z.object({
+  language: z.string().nullable(),
+  test: z.string().nullable(),
+  minScore: z.string().nullable(),
 });
 
-export const EMPTY_CRITERIA = {
-  minGpa: null,
-  minIelts: null,
-  degreeLevels: null,
-  fields: null,
-  nationalities: null,
-};
+export const ScholarshipExtractionSchema = z.object({
+  title: z.string().min(1),
+  provider: z.string().nullable(),
+  description: z.string().nullable(),
+  applicationUrl: z.string().nullable(),
+  amount: z.number().nullable(),
+  currency: z.string().nullable(),
+  fullyFunded: z.boolean().nullable(),
+  applicationsOpen: z.boolean().nullable(),
+  deadline: IsoDateStringOrNull,
+  studyLevels: z.array(z.enum(STUDY_LEVELS)).nullable(),
+  fieldsOfStudy: z.array(z.string().min(1)).nullable(),
+  destinationCountries: z.array(z.string().min(1)).nullable(),
+  eligibleNationalities: z.array(z.string().min(1)).nullable(),
+  minGpa: z.number().nullable(),
+  languageRequirements: z.array(LanguageRequirementSchema).nullable(),
+  otherRequirements: z.array(z.string().min(1)).nullable(),
+});
+
+export const EXTRACTION_PROMPT = [
+  'Extract structured scholarship details and eligibility from the webpage text below.',
+  'Return a JSON object with these exact keys:',
+  '{',
+  '  "title": string,',
+  '  "provider": string | null,',
+  '  "description": string | null (timeless 1-3 sentence factual summary; do NOT mention open/closed status or application round years),',
+  '  "applicationUrl": string | null,',
+  '  "amount": number | null (numeric award value only if a single number is stated),',
+  '  "currency": string | null (3-letter code like GBP, EUR, USD if stated),',
+  '  "fullyFunded": boolean | null,',
+  '  "applicationsOpen": boolean | null (true or false ONLY if the page explicitly says applications are open or closed; otherwise null),',
+  '  "deadline": string | null (YYYY-MM-DD or null),',
+  '  "studyLevels": ("bachelor" | "master" | "phd" | "postdoc")[] | null,',
+  '  "fieldsOfStudy": string[] | null,',
+  '  "destinationCountries": string[] | null,',
+  '  "eligibleNationalities": string[] | null,',
+  '  "minGpa": number | null,',
+  '  "languageRequirements": { "language": string | null, "test": string | null, "minScore": string | null }[] | null,',
+  '  "otherRequirements": string[] | null',
+  '}',
+  'Strict rules:',
+  '- deadline must be YYYY-MM-DD. If the page does not give a full day, month and year, use null.',
+  '- description must be timeless: do not mention whether applications are open or closed or any round years.',
+  '- applicationsOpen must be true or false ONLY if the page explicitly states applications are open or closed; otherwise null.',
+  '- otherRequirements must contain ONLY real ELIGIBILITY criteria (e.g., work experience, degree requirement, citizenship, return-home rule) copied closely from the page wording. Do NOT include application steps or tips (email, phone, access codes, "write a compelling application"). If no eligibility criteria are stated, use null.',
+  '- Every list item must stay close to the page wording; never invent or infer requirements.',
+  '- Use null when the text does NOT explicitly state a value. NEVER guess or infer.',
+  '- Only populate eligibleNationalities if the page text itself explicitly states eligible nationalities/citizenships.',
+  '- Use [] (empty array) ONLY when the text explicitly states there is no restriction (e.g., "open to all nationalities" or "any field of study").',
+  '- Do not include extra keys or text outside the JSON object.',
+].join('\n');
 
 /**
- * Build OpenAI-compatible chat messages to extract structured scholarship criteria
- * from plain-text eligibility descriptions.
- */
-export function buildExtractionPrompt(eligibilityText) {
-  return [
-    {
-      role: 'system',
-      content: [
-        'You extract structured scholarship eligibility criteria from text.',
-        'Return ONLY valid JSON with these exact 5 keys:',
-        '{',
-        '  "minGpa": number (0.0-4.0) | null,',
-        '  "minIelts": number (0.0-9.0) | null,',
-        '  "degreeLevels": ("bachelors" | "masters" | "phd" | "postdoc")[] | null,',
-        '  "fields": string[] | null,',
-        '  "nationalities": string[] | null',
-        '}',
-        'Rules:',
-        '- If a criterion is NOT explicitly stated in the text, set it to null. NEVER guess.',
-        '- Use ["any"] for fields only if the text explicitly says open to all/any fields.',
-        '- Use ["all"] for nationalities only if the text explicitly says open to all nationalities.',
-        '- Do not include markdown or commentary outside the JSON object.',
-      ].join('\n'),
-    },
-    {
-      role: 'user',
-      content: `Extract eligibility criteria from the following text:\n\n${String(
-        eligibilityText || ''
-      ).trim()}`,
-    },
-  ];
-}
-
-/**
- * Strip optional markdown JSON code fences and parse JSON safely.
- */
-export function parseJsonContent(rawContent) {
-  const text = String(rawContent || '').trim();
-  const fenceMatch = text.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  const jsonText = fenceMatch ? fenceMatch[1].trim() : text;
-  return JSON.parse(jsonText);
-}
-
-function validateCriteriaPayload(rawContent) {
-  let parsed;
-  try {
-    parsed =
-      typeof rawContent === 'string' ? parseJsonContent(rawContent) : rawContent;
-  } catch (err) {
-    return {
-      success: false,
-      error: `Invalid JSON: ${err.message}`,
-    };
-  }
-
-  const check = CriteriaSchema.safeParse(parsed);
-  if (!check.success) {
-    const details = check.error.issues
-      .map((issue) => `${issue.path.join('.') || 'root'}: ${issue.message}`)
-      .join('; ');
-    return {
-      success: false,
-      error: `Schema validation failed: ${details}`,
-    };
-  }
-
-  return {
-    success: true,
-    data: check.data,
-  };
-}
-
-/**
- * Extract structured criteria JSON from eligibilityText using an LLM.
- * Validates output with Zod and retries once on parse/validation failure.
+ * Extract and validate structured scholarship fields from plain page text.
+ * Uses callLlmJson (zod validation + 1 retry + text trimming + contentHash skip).
  *
- * @param {string} eligibilityText
- * @param {object} [options]
- * @param {(messages: Array, opts?: object) => Promise<{content: string} | string>} [options.llm]
- * @returns {Promise<{minGpa: number|null, minIelts: number|null, degreeLevels: string[]|null, fields: string[]|null, nationalities: string[]|null}>}
+ * @returns {Promise<{ data?: object | null, skipped?: boolean, error?: string, status?: number | null }>}
  */
-export async function extractCriteria(eligibilityText, options = {}) {
-  const trimmed = String(eligibilityText || '').trim();
+export async function extractScholarship(text, options = {}) {
+  const {
+    prompt = EXTRACTION_PROMPT,
+    contentHash = null,
+    previousHash = null,
+    ...llmOptions
+  } = options;
+
+  const trimmed = String(text || '').trim();
   if (!trimmed) {
-    return { ...EMPTY_CRITERIA };
+    return { error: 'Cannot extract scholarship from empty text.' };
   }
 
-  const { llm = callLLM, llmOptions = {} } = options;
-  const promptMessages = buildExtractionPrompt(trimmed);
-
-  // Attempt 1
-  const firstRaw = await llm(promptMessages, {
-    temperature: 0,
+  return callLlmJson({
+    prompt,
+    text: trimmed,
+    schema: ScholarshipExtractionSchema,
+    contentHash,
+    previousHash,
     ...llmOptions,
   });
-  const firstContent =
-    typeof firstRaw === 'string' ? firstRaw : firstRaw?.content;
-  const firstCheck = validateCriteriaPayload(firstContent);
-  if (firstCheck.success) {
-    return firstCheck.data;
-  }
-
-  // Retry once on failure
-  const retryMessages = [
-    ...promptMessages,
-    {
-      role: 'assistant',
-      content: String(firstContent || ''),
-    },
-    {
-      role: 'user',
-      content: `Your previous response was invalid (${firstCheck.error}). Return ONLY a valid JSON object matching the exact schema with null for any unstated fields.`,
-    },
-  ];
-
-  const secondRaw = await llm(retryMessages, {
-    temperature: 0,
-    ...llmOptions,
-  });
-  const secondContent =
-    typeof secondRaw === 'string' ? secondRaw : secondRaw?.content;
-  const secondCheck = validateCriteriaPayload(secondContent);
-  if (secondCheck.success) {
-    return secondCheck.data;
-  }
-
-  throw new Error(
-    `Failed to extract valid criteria after retry: ${secondCheck.error}`
-  );
 }
