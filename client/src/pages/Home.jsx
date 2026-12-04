@@ -192,11 +192,16 @@ export function Home() {
     }
 
     let rafId = null;
+    let wheelActive = false;
+    let targetY = window.scrollY || 0;
+    let currentY = targetY;
 
-    const updateParallax = () => {
-      rafId = null;
-      const sy = window.scrollY || 0;
+    const getMaxScroll = () =>
+      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
 
+    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+    const applyParallax = (sy) => {
       // Hero section opposing depth layers
       const drift = Math.min(sy, 720);
       if (heroBgRef.current) {
@@ -247,7 +252,7 @@ export function Home() {
           showcaseRingBRef.current.style.transform = `translate3d(${p * -60}px, ${p * 55}px, 0) rotate(${p * -15}deg)`;
         }
         if (showcaseLeftCardRef.current) {
-          showcaseLeftCardRef.current.style.transform = `translate3d(${(1 - Math.abs(p)) * 0 - p * 18}px, ${p * -28}px, 0)`;
+          showcaseLeftCardRef.current.style.transform = `translate3d(${-p * 18}px, ${p * -28}px, 0)`;
         }
         if (showcaseRightCardRef.current) {
           showcaseRightCardRef.current.style.transform = `translate3d(${p * 18}px, ${p * 28}px, 0)`;
@@ -280,18 +285,90 @@ export function Home() {
       }
     };
 
-    const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(updateParallax);
+    const tick = () => {
+      rafId = null;
+      const maxScroll = getMaxScroll();
+
+      if (wheelActive) {
+        targetY = clamp(targetY, 0, maxScroll);
+        const diff = targetY - currentY;
+        if (Math.abs(diff) < 0.5) {
+          currentY = targetY;
+          wheelActive = false;
+          window.scrollTo({ top: currentY, behavior: 'auto' });
+        } else {
+          currentY += diff * 0.12;
+          window.scrollTo({ top: currentY, behavior: 'auto' });
+        }
+      } else {
+        const sy = window.scrollY || 0;
+        const diff = sy - currentY;
+        currentY = Math.abs(diff) < 0.5 ? sy : currentY + diff * 0.18;
+      }
+
+      applyParallax(currentY);
+
+      const needMoreFrames =
+        wheelActive || Math.abs((window.scrollY || 0) - currentY) >= 0.5;
+      if (needMoreFrames) {
+        rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    updateParallax();
+    const scheduleTick = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const onWheel = (event) => {
+      if (event.ctrlKey || event.metaKey) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      if (event.target?.closest?.('select, textarea, input, [data-native-scroll]')) {
+        return;
+      }
+
+      event.preventDefault();
+      let delta = event.deltaY;
+      if (event.deltaMode === 1) delta *= 36;
+      else if (event.deltaMode === 2) delta *= window.innerHeight || 800;
+
+      if (!wheelActive) {
+        currentY = window.scrollY || 0;
+        targetY = currentY;
+      }
+      targetY = clamp(targetY + delta, 0, getMaxScroll());
+      wheelActive = true;
+      scheduleTick();
+    };
+
+    const cancelWheel = () => {
+      wheelActive = false;
+      targetY = window.scrollY || 0;
+    };
+
+    const onScroll = () => {
+      if (!wheelActive) {
+        targetY = window.scrollY || 0;
+        scheduleTick();
+      }
+    };
+
+    applyParallax(currentY);
+    window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('touchstart', cancelWheel, { passive: true });
+    window.addEventListener('pointerdown', cancelWheel, { passive: true });
+    window.addEventListener('keydown', cancelWheel, { passive: true });
+
     return () => {
+      window.removeEventListener('wheel', onWheel);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.removeEventListener('touchstart', cancelWheel);
+      window.removeEventListener('pointerdown', cancelWheel);
+      window.removeEventListener('keydown', cancelWheel);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [loading]);
