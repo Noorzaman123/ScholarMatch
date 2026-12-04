@@ -5,7 +5,7 @@ import { listScholarships } from '../api/scholarships.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DeadlineChip } from '../components/DeadlineChip.jsx';
 import { Badge, Button, Card } from '../components/ui/index.js';
-import heroIllustration from '../assets/hero-scholar.jpg';
+import heroGraduateImg from '../assets/hero-scholar.jpg';
 
 const DEGREE_LABELS = Object.fromEntries(
   DEGREE_LEVELS.map((d) => [d.value, d.label])
@@ -80,34 +80,13 @@ const HIGHLIGHTS = [
   },
 ];
 
-function useParallaxScroll() {
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    if (
-      typeof window === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return undefined;
-    }
-
-    let rafId = null;
-    const onScroll = () => {
-      if (rafId !== null) return;
-      rafId = window.requestAnimationFrame(() => {
-        setScrollY(window.scrollY || 0);
-        rafId = null;
-      });
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  return scrollY;
+function getViewportProgress(el) {
+  if (!el) return 0;
+  const rect = el.getBoundingClientRect();
+  const vh = window.innerHeight || 800;
+  const center = rect.top + rect.height / 2;
+  const raw = (vh / 2 - center) / (vh * 0.75);
+  return Math.max(-1, Math.min(1, raw));
 }
 
 function Reveal({ children, className = '', delay = 0 }) {
@@ -128,7 +107,7 @@ function Reveal({ children, className = '', delay = 0 }) {
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.14 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -137,9 +116,14 @@ function Reveal({ children, className = '', delay = 0 }) {
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      style={{
+        transitionDelay: `${delay}ms`,
+        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
+      className={`transition-all duration-700 ${
+        visible
+          ? 'opacity-100 translate-y-0 scale-100'
+          : 'opacity-0 translate-y-10 scale-[0.97]'
       } ${className}`}
     >
       {children}
@@ -151,7 +135,31 @@ export function Home() {
   const { isAuthenticated, user } = useAuth();
   const [scholarships, setScholarships] = useState([]);
   const [loading, setLoading] = useState(true);
-  const scrollY = useParallaxScroll();
+
+  // Refs for GPU-accelerated 60fps parallax without React re-renders
+  const progressBarRef = useRef(null);
+  const heroBgRef = useRef(null);
+  const heroOrbLeftRef = useRef(null);
+  const heroOrbRightRef = useRef(null);
+  const heroCopyRef = useRef(null);
+  const heroCardRef = useRef(null);
+  const heroChipTopRef = useRef(null);
+  const heroChipBottomRef = useRef(null);
+
+  const showcaseSectionRef = useRef(null);
+  const showcaseRingARef = useRef(null);
+  const showcaseRingBRef = useRef(null);
+  const showcaseLeftCardRef = useRef(null);
+  const showcaseRightCardRef = useRef(null);
+
+  const stepsSectionRef = useRef(null);
+  const stepCard0Ref = useRef(null);
+  const stepCard1Ref = useRef(null);
+  const stepCard2Ref = useRef(null);
+
+  const ctaSectionRef = useRef(null);
+  const ctaRingARef = useRef(null);
+  const ctaRingBRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -168,6 +176,114 @@ export function Home() {
 
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    let rafId = null;
+
+    const updateParallax = () => {
+      rafId = null;
+      const sy = window.scrollY || 0;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const scrollRatio = Math.max(0, Math.min(1, sy / maxScroll));
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${scrollRatio})`;
+      }
+
+      // Hero section opposing depth layers
+      const drift = Math.min(sy, 720);
+      if (heroBgRef.current) {
+        heroBgRef.current.style.transform = `translate3d(0, ${drift * 0.34}px, 0)`;
+      }
+      if (heroOrbLeftRef.current) {
+        heroOrbLeftRef.current.style.transform = `translate3d(${drift * -0.1}px, ${drift * 0.25}px, 0)`;
+      }
+      if (heroOrbRightRef.current) {
+        heroOrbRightRef.current.style.transform = `translate3d(${drift * 0.12}px, ${drift * 0.4}px, 0)`;
+      }
+      if (heroCopyRef.current) {
+        heroCopyRef.current.style.transform = `translate3d(0, ${drift * -0.18}px, 0)`;
+        heroCopyRef.current.style.opacity = String(Math.max(0.25, 1 - drift / 760));
+      }
+      if (heroCardRef.current) {
+        const scale = Math.max(0.93, 1 - drift * 0.00012);
+        heroCardRef.current.style.transform = `translate3d(0, ${drift * 0.14}px, 0) scale(${scale})`;
+      }
+      if (heroChipTopRef.current) {
+        heroChipTopRef.current.style.transform = `translate3d(${drift * -0.08}px, ${drift * -0.32}px, 0)`;
+      }
+      if (heroChipBottomRef.current) {
+        heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.08}px, ${drift * -0.38}px, 0)`;
+      }
+
+      // Dark parallax showcase band
+      if (showcaseSectionRef.current) {
+        const p = getViewportProgress(showcaseSectionRef.current);
+        if (showcaseRingARef.current) {
+          showcaseRingARef.current.style.transform = `translate3d(${p * 70}px, ${p * -45}px, 0) rotate(${p * 18}deg)`;
+        }
+        if (showcaseRingBRef.current) {
+          showcaseRingBRef.current.style.transform = `translate3d(${p * -60}px, ${p * 55}px, 0) rotate(${p * -15}deg)`;
+        }
+        if (showcaseLeftCardRef.current) {
+          showcaseLeftCardRef.current.style.transform = `translate3d(${(1 - Math.abs(p)) * 0 - p * 18}px, ${p * -28}px, 0)`;
+        }
+        if (showcaseRightCardRef.current) {
+          showcaseRightCardRef.current.style.transform = `translate3d(${p * 18}px, ${p * 28}px, 0)`;
+        }
+      }
+
+      // Staggered 3-step cards opposing vertical cascade
+      if (stepsSectionRef.current) {
+        const p = getViewportProgress(stepsSectionRef.current);
+        if (stepCard0Ref.current) {
+          stepCard0Ref.current.style.transform = `translate3d(0, ${p * -26}px, 0)`;
+        }
+        if (stepCard1Ref.current) {
+          stepCard1Ref.current.style.transform = `translate3d(0, ${p * 6}px, 0)`;
+        }
+        if (stepCard2Ref.current) {
+          stepCard2Ref.current.style.transform = `translate3d(0, ${p * 32}px, 0)`;
+        }
+      }
+
+      // Closing CTA parallax rings
+      if (ctaSectionRef.current) {
+        const p = getViewportProgress(ctaSectionRef.current);
+        if (ctaRingARef.current) {
+          ctaRingARef.current.style.transform = `translate3d(${p * 45}px, ${p * -35}px, 0)`;
+        }
+        if (ctaRingBRef.current) {
+          ctaRingBRef.current.style.transform = `translate3d(${p * -45}px, ${p * 35}px, 0)`;
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -195,20 +311,28 @@ export function Home() {
     return [chevening, ...others].filter(Boolean).slice(0, 3);
   }, [scholarships]);
 
-  const heroDrift = Math.min(scrollY, 600);
+  const stepRefs = [stepCard0Ref, stepCard1Ref, stepCard2Ref];
 
   return (
     <div className="overflow-x-hidden">
+      {/* Top scroll progress indicator */}
+      <div className="pointer-events-none fixed top-16 right-0 left-0 z-30 h-[3px] bg-transparent">
+        <div
+          ref={progressBarRef}
+          style={{ transform: 'scaleX(0)' }}
+          className="h-full origin-left bg-gradient-to-r from-indigo-600 via-teal-500 to-amber-500 will-change-transform"
+        />
+      </div>
+
       {/* Parallax Hero Section */}
-      <section className="relative isolate overflow-hidden border-b border-indigo-100/80 bg-gradient-to-br from-slate-50 via-indigo-50/70 to-teal-50/50">
-        {/* Background parallax SVG dot-grid + radial glow orbs */}
+      <section className="relative isolate overflow-hidden border-b border-indigo-100/80 bg-gradient-to-br from-slate-50 via-indigo-50/75 to-teal-50/60">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           <svg
-            style={{ transform: `translate3d(0, ${heroDrift * 0.12}px, 0)` }}
-            className="absolute inset-0 h-full w-full text-indigo-200/45 will-change-transform"
+            ref={heroBgRef}
+            className="absolute inset-0 h-[120%] w-full text-indigo-200/50 will-change-transform"
           >
             <defs>
               <pattern
@@ -217,29 +341,25 @@ export function Home() {
                 height="28"
                 patternUnits="userSpaceOnUse"
               >
-                <circle cx="2" cy="2" r="1.3" fill="currentColor" />
+                <circle cx="2" cy="2" r="1.4" fill="currentColor" />
               </pattern>
             </defs>
             <rect width="100%" height="100%" fill="url(#hero-grid-dots)" />
           </svg>
 
           <div
-            style={{ transform: `translate3d(0, ${heroDrift * 0.22}px, 0)` }}
-            className="absolute -top-28 right-[8%] h-80 w-80 rounded-full bg-indigo-300/35 blur-3xl will-change-transform"
+            ref={heroOrbRightRef}
+            className="absolute -top-28 right-[6%] h-96 w-96 rounded-full bg-indigo-300/35 blur-3xl will-change-transform"
           />
           <div
-            style={{ transform: `translate3d(0, ${heroDrift * -0.14}px, 0)` }}
-            className="absolute -bottom-24 left-[4%] h-72 w-72 rounded-full bg-teal-300/30 blur-3xl will-change-transform"
-          />
-          <div
-            style={{ transform: `translate3d(0, ${heroDrift * 0.1}px, 0)` }}
-            className="absolute top-1/3 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-amber-200/25 blur-3xl will-change-transform"
+            ref={heroOrbLeftRef}
+            className="absolute -bottom-24 left-[4%] h-80 w-80 rounded-full bg-teal-300/30 blur-3xl will-change-transform"
           />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
+        <div className="mx-auto grid min-h-[78vh] max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
           {/* Hero Copy */}
-          <div className="lg:col-span-6">
+          <div ref={heroCopyRef} className="lg:col-span-6 will-change-transform">
             <Badge variant="primary" className="mb-4 shadow-xs">
               Transparent International Scholarship Discovery
             </Badge>
@@ -253,7 +373,7 @@ export function Home() {
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Build your student profile once, check real published requirements side-by-side, and track international deadlines without guesswork.
+              Build your academic profile once, inspect real published requirements side-by-side, and track international deadlines with complete clarity.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -319,23 +439,23 @@ export function Home() {
             )}
           </div>
 
-          {/* Hero Parallax Graphic Stage */}
+          {/* Hero Parallax Graduate Graphic Stage */}
           <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
             <div
-              style={{ transform: `translate3d(0, ${heroDrift * -0.05}px, 0)` }}
-              className="relative rounded-3xl border border-white/80 bg-white/75 p-3 shadow-xl shadow-indigo-900/10 backdrop-blur-md will-change-transform"
+              ref={heroCardRef}
+              className="relative rounded-3xl border border-white/80 bg-white/75 p-3 shadow-2xl shadow-indigo-900/15 backdrop-blur-md will-change-transform"
             >
               <img
-                src={heroIllustration}
-                alt="3D illustration of a globe surrounded by graduation cap, open book, certificate, and compass representing international scholarships"
+                src={heroGraduateImg}
+                alt="Illustration of a smiling university graduate in graduation cap and gown holding a rolled degree certificate"
                 className="animate-float-slow aspect-[4/3] w-full rounded-2xl object-cover"
               />
             </div>
 
-            {/* Top-left floating parallax verification chip */}
+            {/* Top-left opposing parallax verification badge */}
             <div
-              style={{ transform: `translate3d(0, ${heroDrift * -0.14}px, 0)` }}
-              className="absolute -top-4 left-2 hidden items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white/95 px-3.5 py-2.5 shadow-lg shadow-slate-900/5 backdrop-blur sm:flex will-change-transform"
+              ref={heroChipTopRef}
+              className="absolute -top-4 left-2 hidden items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white/95 px-3.5 py-2.5 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -352,9 +472,9 @@ export function Home() {
               </div>
             </div>
 
-            {/* Bottom-right floating parallax catalog pulse */}
+            {/* Bottom-right opposing parallax catalog badge */}
             <div
-              style={{ transform: `translate3d(0, ${heroDrift * -0.11}px, 0)` }}
+              ref={heroChipBottomRef}
               className="absolute -bottom-5 right-2 hidden items-center gap-3 rounded-2xl border border-indigo-100 bg-white/95 px-4 py-3 shadow-lg shadow-indigo-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <div className="flex -space-x-1.5">
@@ -381,9 +501,9 @@ export function Home() {
 
       {/* Live Catalog Metrics */}
       {!loading && stats.total > 0 && (
-        <section className="relative z-10 mx-auto -mt-6 max-w-6xl px-4 sm:px-6">
+        <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
           <Reveal>
-            <div className="grid gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-md shadow-slate-900/5 sm:grid-cols-3">
+            <div className="grid gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-lg shadow-slate-900/5 sm:grid-cols-3">
               <div className="text-center sm:border-r sm:border-slate-100">
                 <p className="text-3xl font-bold text-indigo-600">{stats.total}</p>
                 <p className="mt-1 text-sm font-medium text-slate-800">
@@ -418,28 +538,79 @@ export function Home() {
         </section>
       )}
 
-      {/* How ScholarMatch Works (with secondary parallax backdrop) */}
-      <section className="relative overflow-hidden py-16">
+      {/* Full-Bleed Dark Parallax Depth Showcase Band */}
+      <section
+        ref={showcaseSectionRef}
+        className="relative isolate mt-16 overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-teal-900 py-20 text-white"
+      >
+        {/* Opposing geometric orbital parallax rings */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           <div
-            style={{
-              transform: `translate3d(0, ${(scrollY - 300) * 0.08}px, 0)`,
-            }}
-            className="absolute top-8 -left-24 h-64 w-64 rounded-full bg-indigo-100/70 blur-3xl will-change-transform"
+            ref={showcaseRingARef}
+            className="absolute -top-24 -left-24 h-96 w-96 rounded-full border border-indigo-400/20 bg-indigo-500/10 blur-xs will-change-transform"
           />
           <div
-            style={{
-              transform: `translate3d(0, ${(scrollY - 300) * -0.07}px, 0)`,
-            }}
-            className="absolute bottom-4 -right-24 h-64 w-64 rounded-full bg-teal-100/60 blur-3xl will-change-transform"
+            ref={showcaseRingBRef}
+            className="absolute -bottom-28 -right-20 h-[28rem] w-[28rem] rounded-full border border-teal-300/20 bg-teal-400/10 blur-xs will-change-transform"
           />
         </div>
 
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <Reveal>
+              <span className="inline-block rounded-full border border-teal-300/30 bg-teal-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-200">
+                Zero Guesswork Matching
+              </span>
+              <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-4xl">
+                Every criterion separated cleanly into Met, Missing, and Unknown
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-indigo-100/90 sm:text-base">
+                Unlike generic scholarship aggregators that hide criteria or guess scores, ScholarMatch checks your exact GPA, IELTS, degree, nationality, and funding preferences deterministically—and links straight to the official announcement.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+            <div
+              ref={showcaseLeftCardRef}
+              className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md will-change-transform"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                Verified Rules
+              </p>
+              <p className="mt-2 text-lg font-bold text-white">
+                Transparent Eligibility
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-indigo-100/80">
+                Chevening requirements and StudyQA criteria are shown directly on each card so nothing is buried.
+              </p>
+            </div>
+
+            <div
+              ref={showcaseRightCardRef}
+              className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md sm:mt-8 will-change-transform"
+            >
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                Multi-Funding Filters
+              </p>
+              <p className="mt-2 text-lg font-bold text-white">
+                Tailored to Your Budget
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-indigo-100/80">
+                Select Full, Partial, or Tuition-Only preferences in your profile to rank and filter scholarships automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Staggered Parallax Step Cards ("How ScholarMatch Works") */}
+      <section ref={stepsSectionRef} className="relative py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="mb-10 text-center">
+          <Reveal className="mb-12 text-center">
             <Badge variant="neutral" className="mb-2">
               Simple 3-Step Workflow
             </Badge>
@@ -453,22 +624,28 @@ export function Home() {
 
           <div className="grid gap-6 sm:grid-cols-3">
             {HOW_IT_WORKS.map((item, idx) => (
-              <Reveal key={item.step} delay={idx * 90}>
-                <Card className="relative h-full overflow-hidden border-slate-200/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
-                  <div
-                    className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${item.accent}`}
-                  />
-                  <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold tracking-wider text-slate-700">
-                    STEP {item.step}
-                  </span>
-                  <h3 className="mt-3 text-base font-semibold text-slate-900">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    {item.description}
-                  </p>
-                </Card>
-              </Reveal>
+              <div
+                key={item.step}
+                ref={stepRefs[idx]}
+                className="will-change-transform"
+              >
+                <Reveal delay={idx * 100} className="h-full">
+                  <Card className="relative h-full overflow-hidden border-slate-200/90 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg">
+                    <div
+                      className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${item.accent}`}
+                    />
+                    <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold tracking-wider text-slate-700">
+                      STEP {item.step}
+                    </span>
+                    <h3 className="mt-3 text-base font-semibold text-slate-900">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {item.description}
+                    </p>
+                  </Card>
+                </Reveal>
+              </div>
             ))}
           </div>
         </div>
@@ -476,7 +653,7 @@ export function Home() {
 
       {/* Featured Scholarships Preview */}
       {featured.length > 0 && (
-        <section className="border-y border-slate-200/80 bg-white py-16">
+        <section className="border-y border-slate-200/80 bg-white py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-3">
               <div>
@@ -497,8 +674,8 @@ export function Home() {
 
             <div className="grid gap-6 md:grid-cols-3">
               {featured.map((item, idx) => (
-                <Reveal key={item.id} delay={idx * 90}>
-                  <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-md">
+                <Reveal key={item.id} delay={idx * 110}>
+                  <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-200 hover:shadow-lg">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <DeadlineChip deadline={item.deadline} />
@@ -554,12 +731,12 @@ export function Home() {
         </section>
       )}
 
-      {/* Value Highlights */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      {/* Value Highlights & Parallax CTA Banner */}
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="grid gap-6 sm:grid-cols-3">
           {HIGHLIGHTS.map((item, idx) => (
-            <Reveal key={item.title} delay={idx * 80}>
-              <Card className="h-full border-slate-200/90">
+            <Reveal key={item.title} delay={idx * 90}>
+              <Card className="h-full border-slate-200/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
                 <div
                   className={`mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl ${item.tone}`}
                 >
@@ -578,22 +755,20 @@ export function Home() {
           ))}
         </div>
 
-        {/* Gradient Call-to-Action Banner with parallax rings */}
-        <Reveal className="mt-14">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-teal-700 px-6 py-10 text-center text-white shadow-lg sm:px-12">
+        <Reveal className="mt-16">
+          <div
+            ref={ctaSectionRef}
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-teal-700 px-6 py-12 text-center text-white shadow-xl sm:px-12"
+          >
             <div
+              ref={ctaRingARef}
               aria-hidden="true"
-              style={{
-                transform: `translate3d(0, ${(scrollY - 900) * 0.06}px, 0)`,
-              }}
-              className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full border border-white/15 will-change-transform"
+              className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full border border-white/20 will-change-transform"
             />
             <div
+              ref={ctaRingBRef}
               aria-hidden="true"
-              style={{
-                transform: `translate3d(0, ${(scrollY - 900) * -0.05}px, 0)`,
-              }}
-              className="pointer-events-none absolute -bottom-20 -left-16 h-72 w-72 rounded-full border border-white/15 will-change-transform"
+              className="pointer-events-none absolute -bottom-20 -left-16 h-72 w-72 rounded-full border border-white/20 will-change-transform"
             />
 
             <h2 className="relative text-2xl font-bold sm:text-3xl">
