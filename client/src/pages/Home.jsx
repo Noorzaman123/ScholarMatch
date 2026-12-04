@@ -5,7 +5,7 @@ import { listScholarships } from '../api/scholarships.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DeadlineChip } from '../components/DeadlineChip.jsx';
 import { Badge, Card } from '../components/ui/index.js';
-import heroGraduateImg from '../assets/hero-scholar.jpg';
+import heroGraduateImg from '../assets/hero-scholar.png';
 
 const DEGREE_LABELS = Object.fromEntries(
   DEGREE_LEVELS.map((d) => [d.value, d.label])
@@ -95,6 +95,8 @@ export function Home() {
   const heroCardRef = useRef(null);
   const heroChipTopRef = useRef(null);
   const heroChipBottomRef = useRef(null);
+  const heroWaveBackRef = useRef(null);
+  const heroWaveFrontRef = useRef(null);
 
   const statsSectionRef = useRef(null);
   const statCard0Ref = useRef(null);
@@ -166,6 +168,12 @@ export function Home() {
       }
       if (heroChipBottomRef.current) {
         heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.14}px, ${drift * -0.38}px, 0)`;
+      }
+      if (heroWaveBackRef.current) {
+        heroWaveBackRef.current.style.transform = `translate3d(${-drift * 0.16}px, ${drift * 0.05}px, 0)`;
+      }
+      if (heroWaveFrontRef.current) {
+        heroWaveFrontRef.current.style.transform = `translate3d(${drift * 0.14}px, 0, 0)`;
       }
 
       if (statsSectionRef.current) {
@@ -271,7 +279,7 @@ export function Home() {
   return (
     <div className="overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative isolate overflow-hidden border-b border-emerald-100/80 bg-gradient-to-br from-[#F8FAF9] via-emerald-50/75 to-amber-50/45">
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#F8FAF9] via-emerald-50/75 to-amber-50/45">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -303,9 +311,9 @@ export function Home() {
           />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-8 pb-14 sm:px-6 lg:grid-cols-12 lg:pt-10 lg:pb-16">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-12 lg:pt-10 lg:pb-24">
           {/* Hero Copy */}
-          <div ref={heroCopyRef} className="lg:col-span-6 will-change-transform">
+          <div ref={heroCopyRef} className="lg:col-span-6 lg:pb-6 will-change-transform">
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
               Find scholarships with{' '}
               <span className="bg-gradient-to-r from-emerald-700 via-teal-700 to-amber-600 bg-clip-text text-transparent">
@@ -401,8 +409,8 @@ export function Home() {
             )}
           </div>
 
-          {/* Hero Parallax Graduate Graphic Stage */}
-          <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
+          {/* Hero Parallax Graduate Graphic Stage (transparent cutout showing backdrop) */}
+          <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none lg:self-end lg:-mb-16">
             <div
               ref={heroCardRef}
               className="relative flex items-center justify-center will-change-transform"
@@ -410,14 +418,14 @@ export function Home() {
               <img
                 src={heroGraduateImg}
                 alt="Illustration of a smiling university graduate in graduation cap and gown holding a rolled degree certificate"
-                className="animate-float-slow aspect-[4/3] w-full object-contain [mask-image:radial-gradient(ellipse_74%_76%_at_50%_46%,black_52%,transparent_91%)] [-webkit-mask-image:radial-gradient(ellipse_74%_76%_at_50%_46%,black_52%,transparent_91%)]"
+                className="animate-float-slow aspect-[4/3] w-full object-contain drop-shadow-[0_18px_32px_rgba(6,78,59,0.14)]"
               />
             </div>
 
             {/* Top-left floating chip */}
             <div
               ref={heroChipTopRef}
-              className="absolute top-2 left-2 z-10 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute top-3 left-2 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -432,7 +440,7 @@ export function Home() {
             {/* Bottom-right floating chip */}
             <div
               ref={heroChipBottomRef}
-              className="absolute bottom-3 right-3 z-10 hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-white/95 px-4 py-2.5 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute bottom-14 right-3 z-20 hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-white/95 px-4 py-2.5 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <div className="flex -space-x-1">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-700 ring-2 ring-white" />
@@ -444,6 +452,29 @@ export function Home() {
               </span>
             </div>
           </div>
+        </div>
+
+        {/* Parallax Wavy Divider beneath Hero & Graduate */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 -bottom-px left-0 z-10 h-16 overflow-hidden sm:h-24"
+        >
+          <svg
+            ref={heroWaveBackRef}
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-emerald-200/55 will-change-transform"
+          >
+            <path d="M0,48 C180,104 360,4 540,54 C720,104 900,8 1080,54 C1260,100 1350,36 1440,56 L1440,120 L0,120 Z" />
+          </svg>
+          <svg
+            ref={heroWaveFrontRef}
+            viewBox="0 0 1440 120"
+            preserveAspectRatio="none"
+            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-[#F8FAF9] will-change-transform"
+          >
+            <path d="M0,72 C200,16 380,108 580,62 C780,16 960,106 1160,64 C1300,34 1380,68 1440,78 L1440,120 L0,120 Z" />
+          </svg>
         </div>
       </section>
 
