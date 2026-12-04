@@ -108,6 +108,11 @@ export function Home() {
   const stepCard1Ref = useRef(null);
   const stepCard2Ref = useRef(null);
 
+  const featuredSectionRef = useRef(null);
+  const featCard0Ref = useRef(null);
+  const featCard1Ref = useRef(null);
+  const featCard2Ref = useRef(null);
+
   useEffect(() => {
     let active = true;
     listScholarships()
@@ -145,60 +150,74 @@ export function Home() {
     const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
     const applyParallax = (sy) => {
-      const drift = Math.min(sy, 720);
+      const drift = Math.min(sy, 800);
       if (heroBgRef.current) {
-        heroBgRef.current.style.transform = `translate3d(0, ${drift * 0.34}px, 0)`;
+        heroBgRef.current.style.transform = `translate3d(0, ${drift * 0.52}px, 0)`;
       }
       if (heroOrbLeftRef.current) {
-        heroOrbLeftRef.current.style.transform = `translate3d(${drift * -0.1}px, ${drift * 0.25}px, 0)`;
+        heroOrbLeftRef.current.style.transform = `translate3d(${drift * -0.28}px, ${drift * 0.45}px, 0) scale(${1 + drift * 0.0004})`;
       }
       if (heroOrbRightRef.current) {
-        heroOrbRightRef.current.style.transform = `translate3d(${drift * 0.12}px, ${drift * 0.4}px, 0)`;
+        heroOrbRightRef.current.style.transform = `translate3d(${drift * 0.28}px, ${drift * 0.65}px, 0) scale(${1 + drift * 0.0004})`;
       }
       if (heroCopyRef.current) {
-        heroCopyRef.current.style.transform = `translate3d(0, ${drift * -0.18}px, 0)`;
-        heroCopyRef.current.style.opacity = String(Math.max(0.25, 1 - drift / 760));
+        heroCopyRef.current.style.transform = `translate3d(0, ${drift * -0.34}px, 0)`;
+        heroCopyRef.current.style.opacity = String(Math.max(0.15, 1 - drift / 620));
       }
       if (heroCardRef.current) {
-        const scale = Math.max(0.93, 1 - drift * 0.00012);
-        heroCardRef.current.style.transform = `translate3d(0, ${drift * 0.14}px, 0) scale(${scale})`;
+        const scale = Math.max(0.86, 1 - drift * 0.00025);
+        heroCardRef.current.style.transform = `translate3d(0, ${drift * 0.26}px, 0) scale(${scale})`;
       }
       if (heroChipTopRef.current) {
-        heroChipTopRef.current.style.transform = `translate3d(${drift * -0.08}px, ${drift * -0.32}px, 0)`;
+        heroChipTopRef.current.style.transform = `translate3d(${drift * -0.22}px, ${drift * -0.62}px, 0)`;
       }
       if (heroChipBottomRef.current) {
-        heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.08}px, ${drift * -0.38}px, 0)`;
+        heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.22}px, ${drift * -0.72}px, 0)`;
       }
 
       if (statsSectionRef.current) {
         const p = getViewportProgress(statsSectionRef.current);
+        const focusScale = 1 + (1 - Math.abs(p)) * 0.03;
         if (statCard0Ref.current) {
-          statCard0Ref.current.style.transform = `translate3d(0, ${p * -28}px, 0)`;
+          statCard0Ref.current.style.transform = `translate3d(${p * -22}px, ${p * -64}px, 0) scale(${focusScale})`;
         }
         if (statCard1Ref.current) {
-          statCard1Ref.current.style.transform = `translate3d(0, ${p * -6}px, 0)`;
+          statCard1Ref.current.style.transform = `translate3d(0, ${p * -12}px, 0) scale(${1 + (1 - Math.abs(p)) * 0.05})`;
         }
         if (statCard2Ref.current) {
-          statCard2Ref.current.style.transform = `translate3d(0, ${p * 24}px, 0)`;
+          statCard2Ref.current.style.transform = `translate3d(${p * 22}px, ${p * 54}px, 0) scale(${focusScale})`;
         }
       }
 
       if (stepsSectionRef.current) {
         const p = getViewportProgress(stepsSectionRef.current);
         if (stepsRingARef.current) {
-          stepsRingARef.current.style.transform = `translate3d(${p * 65}px, ${p * -40}px, 0)`;
+          stepsRingARef.current.style.transform = `translate3d(${p * 130}px, ${p * -85}px, 0) rotate(${p * 32}deg)`;
         }
         if (stepsRingBRef.current) {
-          stepsRingBRef.current.style.transform = `translate3d(${p * -55}px, ${p * 45}px, 0)`;
+          stepsRingBRef.current.style.transform = `translate3d(${p * -120}px, ${p * 90}px, 0) rotate(${p * -28}deg)`;
         }
         if (stepCard0Ref.current) {
-          stepCard0Ref.current.style.transform = `translate3d(0, ${p * -24}px, 0)`;
+          stepCard0Ref.current.style.transform = `translate3d(${p * -18}px, ${p * -56}px, 0)`;
         }
         if (stepCard1Ref.current) {
-          stepCard1Ref.current.style.transform = `translate3d(0, ${p * 6}px, 0)`;
+          stepCard1Ref.current.style.transform = `translate3d(0, ${p * 8}px, 0)`;
         }
         if (stepCard2Ref.current) {
-          stepCard2Ref.current.style.transform = `translate3d(0, ${p * 28}px, 0)`;
+          stepCard2Ref.current.style.transform = `translate3d(${p * 18}px, ${p * 62}px, 0)`;
+        }
+      }
+
+      if (featuredSectionRef.current) {
+        const p = getViewportProgress(featuredSectionRef.current);
+        if (featCard0Ref.current) {
+          featCard0Ref.current.style.transform = `translate3d(0, ${p * -38}px, 0)`;
+        }
+        if (featCard1Ref.current) {
+          featCard1Ref.current.style.transform = `translate3d(0, ${p * 0}px, 0)`;
+        }
+        if (featCard2Ref.current) {
+          featCard2Ref.current.style.transform = `translate3d(0, ${p * 38}px, 0)`;
         }
       }
     };
@@ -311,6 +330,7 @@ export function Home() {
   }, [scholarships]);
 
   const stepRefs = [stepCard0Ref, stepCard1Ref, stepCard2Ref];
+  const featRefs = [featCard0Ref, featCard1Ref, featCard2Ref];
 
   return (
     <div className="overflow-x-hidden">
@@ -593,7 +613,10 @@ export function Home() {
 
       {/* Featured Scholarships Preview */}
       {featured.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <section
+          ref={featuredSectionRef}
+          className="mx-auto max-w-6xl px-4 py-16 sm:px-6"
+        >
           <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-2xl font-bold text-slate-900">
@@ -610,8 +633,13 @@ export function Home() {
 
           <div className="grid gap-5 md:grid-cols-3">
             {featured.map((item, idx) => (
-              <Reveal key={item.id} delay={idx * 90}>
-                <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg">
+              <div
+                key={item.id}
+                ref={featRefs[idx]}
+                className="will-change-transform"
+              >
+                <Reveal delay={idx * 90} className="h-full">
+                  <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
                       <DeadlineChip deadline={item.deadline} />
@@ -654,8 +682,9 @@ export function Home() {
                       </a>
                     )}
                   </div>
-                </Card>
-              </Reveal>
+                  </Card>
+                </Reveal>
+              </div>
             ))}
           </div>
         </section>
