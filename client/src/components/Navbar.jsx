@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { cn } from '../lib/cn.js';
 import { Badge, Button } from './ui/index.js';
+import { Logo } from './Logo.jsx';
 
 function getInitials(name) {
   const parts = String(name || '')
@@ -87,12 +88,9 @@ export function Navbar() {
         <Link
           to="/"
           onClick={closeMenu}
-          className="flex shrink-0 items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900"
+          className="flex shrink-0 items-center"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-sm font-bold text-white shadow-xs">
-            SM
-          </span>
-          <span>ScholarMatch</span>
+          <Logo />
         </Link>
 
         {/* Primary desktop navigation (kept to <= 5 items for visual clarity) */}

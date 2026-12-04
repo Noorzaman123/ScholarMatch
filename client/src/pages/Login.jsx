@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { LogoMark } from '../components/Logo.jsx';
 import {
   Button,
   Card,
@@ -50,6 +51,7 @@ export function Login() {
     <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
       <Card>
         <CardHeader>
+          <LogoMark className="mb-3 h-10 w-10" />
           <CardTitle>Sign in to ScholarMatch</CardTitle>
           <CardDescription>
             Access your profile and application workspace.

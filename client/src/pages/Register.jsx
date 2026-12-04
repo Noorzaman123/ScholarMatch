@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { LogoMark } from '../components/Logo.jsx';
 import {
   Button,
   Card,
@@ -60,6 +61,7 @@ export function Register() {
     <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
       <Card>
         <CardHeader>
+          <LogoMark className="mb-3 h-10 w-10" />
           <CardTitle>Create your student account</CardTitle>
           <CardDescription>
             Save your academic profile and prepare for scholarship matching.
