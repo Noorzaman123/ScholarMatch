@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DEGREE_LEVELS, FUNDING_TYPES } from '@shared/constants';
-import { evaluateScholarship, rankScholarships } from '@shared/matchEngine';
+import {
+  evaluateScholarship,
+  matchesFundingPreference,
+  rankScholarships,
+} from '@shared/matchEngine';
 import { getProfile } from '../api/profile.js';
 import { listScholarships } from '../api/scholarships.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -11,6 +15,7 @@ import {
   Card,
   EmptyState,
   Input,
+  MultiSelect,
   Select,
   Spinner,
 } from '../components/ui/index.js';
@@ -39,7 +44,8 @@ export function Scholarships() {
   const [search, setSearch] = useState('');
   const [country, setCountry] = useState('');
   const [level, setLevel] = useState('');
-  const [fundingType, setFundingType] = useState('');
+  const [fundingTypes, setFundingTypes] = useState([]);
+  const [matchProfileFunding, setMatchProfileFunding] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
   const [sortBy, setSortBy] = useState('deadline');
   const [page, setPage] = useState(1);
@@ -114,7 +120,16 @@ export function Scholarships() {
 
       if (country && item.country !== country) return false;
       if (level && !(item.levels || []).includes(level)) return false;
-      if (fundingType && item.fundingType !== fundingType) return false;
+      if (fundingTypes.length > 0 && !fundingTypes.includes(item.fundingType)) {
+        return false;
+      }
+      if (
+        matchProfileFunding &&
+        profile?.fundingNeeded?.length > 0 &&
+        matchesFundingPreference(profile.fundingNeeded, item.fundingType) === false
+      ) {
+        return false;
+      }
       if (openOnly && item.status !== 'active' && item.status !== 'open') return false;
 
       return true;
@@ -132,7 +147,8 @@ export function Scholarships() {
     search,
     country,
     level,
-    fundingType,
+    fundingTypes,
+    matchProfileFunding,
     openOnly,
     sortBy,
     isAuthenticated,
@@ -151,12 +167,20 @@ export function Scholarships() {
     setSearch('');
     setCountry('');
     setLevel('');
-    setFundingType('');
+    setFundingTypes([]);
+    setMatchProfileFunding(false);
     setOpenOnly(false);
     setPage(1);
   };
 
-  const hasFilters = Boolean(search || country || level || fundingType || openOnly);
+  const hasFilters = Boolean(
+    search ||
+      country ||
+      level ||
+      fundingTypes.length > 0 ||
+      matchProfileFunding ||
+      openOnly
+  );
 
   const sortOptions = [
     { value: 'deadline', label: 'Deadline (soonest first)' },
@@ -222,13 +246,13 @@ export function Scholarships() {
             }}
           />
 
-          <Select
+          <MultiSelect
             label="Funding type"
             options={FUNDING_FILTER_OPTIONS}
             placeholder="All funding"
-            value={fundingType}
-            onChange={(e) => {
-              setFundingType(e.target.value);
+            value={fundingTypes}
+            onChange={(next) => {
+              setFundingTypes(next);
               setPage(1);
             }}
           />
@@ -248,6 +272,21 @@ export function Scholarships() {
               />
               <span>Open applications only</span>
             </label>
+
+            {isAuthenticated && profile?.fundingNeeded?.length > 0 && (
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={matchProfileFunding}
+                  onChange={(e) => {
+                    setMatchProfileFunding(e.target.checked);
+                    setPage(1);
+                  }}
+                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <span>Match my profile funding</span>
+              </label>
+            )}
 
             {hasFilters && (
               <Button variant="ghost" size="sm" onClick={resetFilters}>

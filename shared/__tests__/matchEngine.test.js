@@ -219,4 +219,52 @@ describe('rankScholarships', () => {
     ]);
     expect(ranked[ranked.length - 1].deadlineStatus).toBe('expired');
   });
+
+  it('evaluates multi-select fundingNeeded preferences and ranks matching funding higher', () => {
+    const profileWithFunding = {
+      ...BASE_PROFILE,
+      fundingNeeded: ['full', 'tuition_only'],
+    };
+
+    const fullMatch = { ...FULL_SCHOLARSHIP, id: 'full-match', fundingType: 'full' };
+    const tuitionMatch = { ...FULL_SCHOLARSHIP, id: 'tuition-match', fundingType: 'tuition_only' };
+    const partialMismatch = { ...FULL_SCHOLARSHIP, id: 'partial-mismatch', fundingType: 'partial' };
+    const unknownFunding = { ...FULL_SCHOLARSHIP, id: 'unknown-funding', fundingType: null };
+
+    const resFull = evaluateScholarship(profileWithFunding, fullMatch, NOW);
+    const resTuition = evaluateScholarship(profileWithFunding, tuitionMatch, NOW);
+    const resMismatch = evaluateScholarship(profileWithFunding, partialMismatch, NOW);
+    const resUnknown = evaluateScholarship(profileWithFunding, unknownFunding, NOW);
+
+    expect(resFull.eligibility).toBe('eligible');
+    expect(resFull.met.some((m) => m.criterion === 'funding')).toBe(true);
+    expect(resTuition.met.some((m) => m.criterion === 'funding')).toBe(true);
+
+    expect(resMismatch.missing.some((m) => m.criterion === 'funding')).toBe(true);
+    expect(resMismatch.eligibility).toBe('eligible');
+    expect(resMismatch.score).toBeLessThan(resFull.score);
+
+    expect(resUnknown.unknown.some((u) => u.criterion === 'funding')).toBe(true);
+    expect(resUnknown.eligibility).toBe('eligible');
+
+    const ranked = rankScholarships(
+      profileWithFunding,
+      [partialMismatch, unknownFunding, fullMatch],
+      NOW
+    );
+    expect(ranked.map((r) => r.scholarshipId)).toEqual([
+      'full-match',
+      'unknown-funding',
+      'partial-mismatch',
+    ]);
+  });
+
+  it('treats "any" in fundingNeeded as matching any known fundingType', () => {
+    const res = evaluateScholarship(
+      { ...BASE_PROFILE, fundingNeeded: ['any'] },
+      { ...FULL_SCHOLARSHIP, fundingType: 'partial' },
+      NOW
+    );
+    expect(res.met.some((m) => m.criterion === 'funding')).toBe(true);
+  });
 });

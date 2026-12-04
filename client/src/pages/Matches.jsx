@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { rankScholarships } from '@shared/matchEngine';
+import { FUNDING_TYPES } from '@shared/constants';
+import { matchesFundingPreference, rankScholarships } from '@shared/matchEngine';
 import { getProfileCompleteness } from '@shared/validation';
 import { getProfile } from '../api/profile.js';
 import { listScholarships } from '../api/scholarships.js';
@@ -14,9 +15,14 @@ import {
   Spinner,
 } from '../components/ui/index.js';
 
+const FUNDING_LABELS = Object.fromEntries(
+  FUNDING_TYPES.map((f) => [f.value, f.label])
+);
+
 export function Matches() {
   const [profile, setProfile] = useState(null);
   const [scholarships, setScholarships] = useState([]);
+  const [hideFundingMismatches, setHideFundingMismatches] = useState(true);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
@@ -49,11 +55,23 @@ export function Matches() {
 
   const rankedItems = useMemo(() => {
     const byId = new Map(scholarships.map((s) => [s.id, s]));
-    return rankScholarships(profile || {}, scholarships).map((evaluation) => ({
-      evaluation,
-      scholarship: byId.get(evaluation.scholarshipId),
-    }));
-  }, [profile, scholarships]);
+    const mapped = rankScholarships(profile || {}, scholarships).map(
+      (evaluation) => ({
+        evaluation,
+        scholarship: byId.get(evaluation.scholarshipId),
+      })
+    );
+
+    if (!hideFundingMismatches || !profile?.fundingNeeded?.length) {
+      return mapped;
+    }
+
+    return mapped.filter(
+      ({ scholarship }) =>
+        !scholarship ||
+        matchesFundingPreference(profile.fundingNeeded, scholarship.fundingType) !== false
+    );
+  }, [profile, scholarships, hideFundingMismatches]);
 
   const counts = useMemo(() => {
     return rankedItems.reduce(
@@ -109,6 +127,28 @@ export function Matches() {
             </Link>
           </div>
         </Card>
+      )}
+
+      {profile?.fundingNeeded?.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm">
+          <div className="flex flex-wrap items-center gap-2 text-slate-600">
+            <span className="font-medium text-slate-800">Funding preferences:</span>
+            {profile.fundingNeeded.map((val) => (
+              <Badge key={val} variant="primary">
+                {FUNDING_LABELS[val] || val}
+              </Badge>
+            ))}
+          </div>
+          <label className="inline-flex items-center gap-2 text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hideFundingMismatches}
+              onChange={(e) => setHideFundingMismatches(e.target.checked)}
+              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span>Hide funding mismatches</span>
+          </label>
+        </div>
       )}
 
       <div className="mt-6 space-y-4">

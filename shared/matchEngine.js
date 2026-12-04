@@ -1,10 +1,13 @@
-import { DEGREE_LEVELS } from './constants.js';
+import { DEGREE_LEVELS, FUNDING_TYPES } from './constants.js';
 
 const MS_PER_DAY = 86_400_000;
 const CLOSING_SOON_DAYS = 14;
 
 const DEGREE_LABELS = Object.fromEntries(
   DEGREE_LEVELS.map((item) => [item.value, item.label])
+);
+const FUNDING_LABELS = Object.fromEntries(
+  FUNDING_TYPES.map((item) => [item.value, item.label])
 );
 
 /**
@@ -19,6 +22,7 @@ const WEIGHTS = {
   nationalities: 20,
   fields: 10,
   targetCountry: 10,
+  funding: 10,
 };
 
 const HARD_CRITERIA = new Set([
@@ -43,8 +47,35 @@ function normalizeText(val) {
   return String(val || '').trim().toLowerCase();
 }
 
+function normalizeFundingPreferences(fundingNeeded) {
+  if (Array.isArray(fundingNeeded)) {
+    return [...new Set(fundingNeeded.map(normalizeText).filter(Boolean))];
+  }
+  if (typeof fundingNeeded === 'string' && fundingNeeded.trim()) {
+    return [normalizeText(fundingNeeded)];
+  }
+  return [];
+}
+
+/**
+ * Check whether a scholarship's fundingType matches a student's selected funding preferences.
+ * Returns null if student preference is empty or scholarship fundingType is unknown.
+ */
+export function matchesFundingPreference(fundingNeeded, scholarshipFundingType) {
+  const prefs = normalizeFundingPreferences(fundingNeeded);
+  if (prefs.length === 0) return null;
+  if (!hasValue(scholarshipFundingType)) return null;
+  if (prefs.includes('any')) return true;
+
+  return prefs.includes(normalizeText(scholarshipFundingType));
+}
+
 function formatDegree(value) {
   return DEGREE_LABELS[value] || value;
+}
+
+function formatFunding(value) {
+  return FUNDING_LABELS[value] || value;
 }
 
 /**
@@ -367,6 +398,34 @@ export function evaluateScholarship(profile = {}, scholarship = {}, now = new Da
     );
   }
 
+  // 7. Funding preference (soft factor when student specified fundingNeeded)
+  const fundingPrefs = normalizeFundingPreferences(safeProfile.fundingNeeded);
+  if (fundingPrefs.length > 0) {
+    const fundingMatch = matchesFundingPreference(
+      fundingPrefs,
+      scholarship?.fundingType
+    );
+    if (fundingMatch === null) {
+      record(
+        'unknown',
+        'funding',
+        'Funding coverage is not specified.'
+      );
+    } else if (fundingMatch) {
+      record(
+        'met',
+        'funding',
+        `Funding (${formatFunding(scholarship.fundingType)}) matches your funding preferences.`
+      );
+    } else {
+      record(
+        'missing',
+        'funding',
+        `Funding (${formatFunding(scholarship.fundingType)}) does not match your selected funding preferences.`
+      );
+    }
+  }
+
   const score = knownWeight > 0 ? Math.round((metWeight / knownWeight) * 100) : 0;
 
   // Determine overall eligibility
@@ -375,7 +434,7 @@ export function evaluateScholarship(profile = {}, scholarship = {}, now = new Da
     (item) => item.criterion === 'fields'
   );
   const hasUnknownScholarshipCriterion = unknown.some(
-    (item) => item.criterion !== 'targetCountry'
+    (item) => item.criterion !== 'targetCountry' && item.criterion !== 'funding'
   );
 
   let eligibility;
