@@ -9,7 +9,7 @@ const profileSchema = new mongoose.Schema(
     nationality: { type: String, default: '' },
     ielts: { type: Number, default: null },
     graduationYear: { type: Number, default: null },
-    fundingNeeded: { type: String, default: '' },
+    fundingNeeded: { type: [String], default: [] },
     updatedAt: { type: Date, default: null },
   },
   { _id: false }

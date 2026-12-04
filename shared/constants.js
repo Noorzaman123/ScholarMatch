@@ -101,5 +101,5 @@ export const EMPTY_PROFILE = {
   nationality: '',
   ielts: '',
   graduationYear: '',
-  fundingNeeded: '',
+  fundingNeeded: [],
 };

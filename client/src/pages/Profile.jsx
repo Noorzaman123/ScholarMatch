@@ -45,7 +45,11 @@ export function Profile() {
           nationality: data.nationality ?? '',
           ielts: data.ielts ?? '',
           graduationYear: data.graduationYear ?? '',
-          fundingNeeded: data.fundingNeeded ?? '',
+          fundingNeeded: Array.isArray(data.fundingNeeded)
+            ? data.fundingNeeded
+            : data.fundingNeeded
+              ? [data.fundingNeeded]
+              : [],
         });
       })
       .catch((err) => {
@@ -91,7 +95,11 @@ export function Profile() {
         nationality: saved.nationality ?? '',
         ielts: saved.ielts ?? '',
         graduationYear: saved.graduationYear ?? '',
-        fundingNeeded: saved.fundingNeeded ?? '',
+        fundingNeeded: Array.isArray(saved.fundingNeeded)
+          ? saved.fundingNeeded
+          : saved.fundingNeeded
+            ? [saved.fundingNeeded]
+            : [],
       });
       setErrors({});
       toast.success('Your academic profile has been saved.');
@@ -190,7 +198,7 @@ export function Profile() {
             required
           />
 
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2">
             <Input
               label="IELTS Score (optional)"
               type="number"
@@ -215,17 +223,17 @@ export function Profile() {
               error={errors.graduationYear}
               required
             />
-
-            <Select
-              label="Funding Needed"
-              options={FUNDING_TYPES}
-              placeholder="Select funding"
-              value={form.fundingNeeded}
-              onChange={(e) => setField('fundingNeeded', e.target.value)}
-              error={errors.fundingNeeded}
-              required
-            />
           </div>
+
+          <MultiSelect
+            label="Funding Needed"
+            options={FUNDING_TYPES}
+            value={form.fundingNeeded}
+            onChange={(next) => setField('fundingNeeded', next)}
+            placeholder="Select one or more funding preferences..."
+            error={errors.fundingNeeded}
+            required
+          />
 
           <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
             <Button

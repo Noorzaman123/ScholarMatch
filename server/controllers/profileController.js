@@ -14,6 +14,11 @@ export async function getProfile(req, res) {
       gpa: stored.gpa ?? '',
       ielts: stored.ielts ?? '',
       graduationYear: stored.graduationYear ?? '',
+      fundingNeeded: Array.isArray(stored.fundingNeeded)
+        ? stored.fundingNeeded
+        : stored.fundingNeeded
+          ? [stored.fundingNeeded]
+          : [],
     },
   });
 }
