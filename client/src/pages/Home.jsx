@@ -4,7 +4,7 @@ import { DEGREE_LEVELS } from '@shared/constants';
 import { listScholarships } from '../api/scholarships.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DeadlineChip } from '../components/DeadlineChip.jsx';
-import { Badge, Button, Card } from '../components/ui/index.js';
+import { Badge, Card } from '../components/ui/index.js';
 import heroGraduateImg from '../assets/hero-scholar.jpg';
 
 const DEGREE_LABELS = Object.fromEntries(
@@ -376,66 +376,102 @@ export function Home() {
               Build your academic profile once, inspect real published requirements side-by-side, and track international deadlines with complete clarity.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
               {isAuthenticated ? (
                 <>
-                  <Link to="/dashboard">
-                    <Button size="lg" className="shadow-sm">
-                      Go to Dashboard
-                    </Button>
+                  <Link
+                    to="/matches"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-indigo-700 hover:to-indigo-800 hover:shadow-xl hover:shadow-indigo-600/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                  >
+                    <span>View My Matches</span>
+                    <svg
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
                   </Link>
-                  <Link to="/matches">
-                    <Button variant="outline" size="lg">
-                      View My Matches
-                    </Button>
-                  </Link>
-                  <Link to="/scholarships">
-                    <Button variant="ghost" size="lg">
-                      Explore Catalog
-                    </Button>
+                  <Link
+                    to="/dashboard"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white/90 px-6 py-3 text-base font-semibold text-slate-800 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-white hover:text-indigo-700 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                  >
+                    <span>Open Dashboard</span>
                   </Link>
                 </>
               ) : (
                 <>
-                  <Link to="/register">
-                    <Button size="lg" className="shadow-sm">
-                      Get Started Free
-                    </Button>
+                  <Link
+                    to="/register"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-indigo-700 hover:to-indigo-800 hover:shadow-xl hover:shadow-indigo-600/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                  >
+                    <span>Get Started Free</span>
+                    <svg
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
                   </Link>
-                  <Link to="/scholarships">
-                    <Button variant="outline" size="lg">
-                      Browse Scholarships
-                    </Button>
-                  </Link>
-                  <Link to="/login">
-                    <Button variant="ghost" size="lg">
-                      Sign in
-                    </Button>
+                  <Link
+                    to="/scholarships"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white/90 px-6 py-3 text-base font-semibold text-slate-800 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-white hover:text-indigo-700 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                  >
+                    <svg
+                      className="h-4 w-4 text-indigo-600"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                    </svg>
+                    <span>Browse Scholarships</span>
                   </Link>
                 </>
               )}
             </div>
 
             {isAuthenticated && user?.name ? (
-              <p className="mt-4 text-xs text-slate-500">
+              <p className="mt-4 text-xs text-slate-600">
                 Signed in as{' '}
-                <span className="font-semibold text-slate-700">{user.name}</span>.
+                <span className="font-semibold text-slate-800">{user.name}</span>
+                {' · '}
+                <Link
+                  to="/scholarships"
+                  className="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                >
+                  Explore full catalog &rarr;
+                </Link>
               </p>
             ) : (
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  Deterministic rules (no guessing)
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                  Direct official provider links
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-amber-500" />
-                  Free student workspace
-                </span>
-              </div>
+              <>
+                <p className="mt-4 text-xs text-slate-600">
+                  Already have an account?{' '}
+                  <Link
+                    to="/login"
+                    className="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                  >
+                    Sign in &rarr;
+                  </Link>
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    Deterministic rules (no guessing)
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                    Direct official provider links
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    Free student workspace
+                  </span>
+                </div>
+              </>
             )}
           </div>
 
