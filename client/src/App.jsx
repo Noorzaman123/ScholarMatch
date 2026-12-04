@@ -26,7 +26,7 @@ export default function App() {
         <AuthProvider>
           <div className="flex min-h-screen flex-col">
             <Navbar />
-            <main className="flex-1">
+            <main className="flex-1 pt-14">
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/scholarships" element={<Scholarships />} />

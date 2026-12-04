@@ -19,6 +19,8 @@ function getInitials(name) {
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [scrolledPast, setScrolledPast] = useState(false);
+  const [topHovered, setTopHovered] = useState(false);
   const menuRef = useRef(null);
 
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
@@ -30,6 +32,18 @@ export function Navbar() {
     setMobileOpen(false);
     setAccountOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const passed = (window.scrollY || 0) > 40;
+      setScrolledPast(passed);
+      if (!passed) setTopHovered(false);
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!accountOpen) return undefined;
@@ -82,16 +96,37 @@ export function Navbar() {
     setAccountOpen(false);
   };
 
+  const isVisible = !scrolledPast || topHovered || mobileOpen || accountOpen;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link
-          to="/"
-          onClick={closeMenu}
-          className="flex shrink-0 items-center"
-        >
-          <Logo />
-        </Link>
+    <>
+      {/* Top-edge hover trigger to reveal navbar when hidden during scroll */}
+      {scrolledPast && !isVisible && (
+        <div
+          aria-hidden="true"
+          onMouseEnter={() => setTopHovered(true)}
+          className="fixed top-0 right-0 left-0 z-50 h-5"
+        />
+      )}
+
+      <header
+        onMouseEnter={() => setTopHovered(true)}
+        onMouseLeave={() => setTopHovered(false)}
+        className={cn(
+          'fixed top-0 right-0 left-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur transition-all duration-300 ease-out',
+          isVisible
+            ? 'translate-y-0 opacity-100 shadow-xs'
+            : '-translate-y-full opacity-0 pointer-events-none'
+        )}
+      >
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <Link
+            to="/"
+            onClick={closeMenu}
+            className="flex shrink-0 items-center"
+          >
+            <Logo markClassName="h-8 w-8" textClassName="text-base" />
+          </Link>
 
         {/* Primary desktop navigation (kept to <= 5 items for visual clarity) */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Main navigation">
@@ -349,6 +384,7 @@ export function Navbar() {
           )}
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 }

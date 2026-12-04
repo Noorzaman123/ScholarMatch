@@ -90,8 +90,6 @@ export function Home() {
   const [loading, setLoading] = useState(true);
 
   const heroBgRef = useRef(null);
-  const heroOrbLeftRef = useRef(null);
-  const heroOrbRightRef = useRef(null);
   const heroCopyRef = useRef(null);
   const heroCardRef = useRef(null);
   const heroChipTopRef = useRef(null);
@@ -150,12 +148,6 @@ export function Home() {
       const drift = Math.min(sy, 800);
       if (heroBgRef.current) {
         heroBgRef.current.style.transform = `translate3d(0, ${drift * 0.52}px, 0)`;
-      }
-      if (heroOrbLeftRef.current) {
-        heroOrbLeftRef.current.style.transform = `translate3d(${drift * -0.28}px, ${drift * 0.45}px, 0) scale(${1 + drift * 0.0004})`;
-      }
-      if (heroOrbRightRef.current) {
-        heroOrbRightRef.current.style.transform = `translate3d(${drift * 0.28}px, ${drift * 0.65}px, 0) scale(${1 + drift * 0.0004})`;
       }
       if (heroCopyRef.current) {
         heroCopyRef.current.style.transform = `translate3d(0, ${drift * -0.22}px, 0)`;
@@ -284,14 +276,14 @@ export function Home() {
   return (
     <div className="overflow-x-hidden">
       {/* Full-Viewport Hero Section */}
-      <section className="relative isolate flex min-h-[calc(100vh-4rem)] items-center overflow-hidden bg-gradient-to-b from-emerald-50/75 to-[#F8FAF9]">
+      <section className="relative isolate flex min-h-[calc(100vh-3.5rem)] items-center overflow-hidden bg-[#F8FAF9]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           <svg
             ref={heroBgRef}
-            className="absolute inset-0 h-[120%] w-full text-emerald-200/50 will-change-transform"
+            className="absolute inset-0 h-[120%] w-full text-slate-200/75 will-change-transform"
           >
             <defs>
               <pattern
@@ -305,15 +297,6 @@ export function Home() {
             </defs>
             <rect width="100%" height="100%" fill="url(#hero-grid-dots)" />
           </svg>
-
-          <div
-            ref={heroOrbRightRef}
-            className="absolute -top-28 right-[6%] h-96 w-96 rounded-full bg-emerald-200/35 blur-3xl will-change-transform"
-          />
-          <div
-            ref={heroOrbLeftRef}
-            className="absolute -bottom-24 left-[4%] h-80 w-80 rounded-full bg-emerald-100/50 blur-3xl will-change-transform"
-          />
         </div>
 
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-24 sm:px-6 lg:grid-cols-12 lg:pt-10 lg:pb-28">
@@ -479,7 +462,7 @@ export function Home() {
             ref={heroWaveBackRef}
             viewBox="0 0 1440 120"
             preserveAspectRatio="none"
-            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-emerald-100/75 will-change-transform"
+            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-slate-200/65 will-change-transform"
           >
             <path d="M0,48 C180,104 360,4 540,54 C720,104 900,8 1080,54 C1260,100 1350,36 1440,56 L1440,120 L0,120 Z" />
           </svg>
@@ -603,20 +586,12 @@ export function Home() {
           <div className="grid items-center gap-10 lg:grid-cols-12">
             {/* Left Side: Confident Graduate Cutout */}
             <div className="relative mx-auto flex w-full max-w-sm items-end justify-center lg:col-span-5 lg:max-w-none">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 bottom-4 top-10 -z-10 rounded-full bg-emerald-100/75 blur-2xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-2 h-72 w-72 rounded-full border border-emerald-200/80 sm:h-80 sm:w-80 -z-10"
-              />
               <div ref={featImgRef} className="relative will-change-transform">
                 <Reveal>
                   <img
                     src={featuredGraduateImg}
                     alt="Confident graduate in emerald and black gown holding a diploma"
-                    className="max-h-[460px] w-auto object-contain drop-shadow-[0_18px_32px_rgba(6,78,59,0.16)]"
+                    className="max-h-[460px] w-auto object-contain drop-shadow-[0_14px_24px_rgba(15,23,42,0.12)]"
                   />
                 </Reveal>
               </div>
