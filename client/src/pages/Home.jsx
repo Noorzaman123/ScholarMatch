@@ -5,7 +5,7 @@ import { listScholarships } from '../api/scholarships.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DeadlineChip } from '../components/DeadlineChip.jsx';
 import { Badge, Card } from '../components/ui/index.js';
-import heroGraduateImg from '../assets/hero-graduate.png';
+import heroGraduateImg from '../assets/cole-keister-SRs7zDrj150-unsplash.jpg';
 
 const DEGREE_LABELS = Object.fromEntries(
   DEGREE_LEVELS.map((d) => [d.value, d.label])
@@ -278,8 +278,8 @@ export function Home() {
 
   return (
     <div className="overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-b from-emerald-50/75 to-[#F8FAF9]">
+      {/* Full-Viewport Hero Section */}
+      <section className="relative isolate flex min-h-[calc(100vh-4rem)] items-center overflow-hidden bg-gradient-to-b from-emerald-50/75 to-[#F8FAF9]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -311,9 +311,9 @@ export function Home() {
           />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-8 pb-20 sm:px-6 lg:grid-cols-12 lg:pt-10 lg:pb-24">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-24 sm:px-6 lg:grid-cols-12 lg:pt-10 lg:pb-28">
           {/* Hero Copy */}
-          <div ref={heroCopyRef} className="lg:col-span-6 lg:pb-6 will-change-transform">
+          <div ref={heroCopyRef} className="lg:col-span-6 lg:pb-4 will-change-transform">
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
               Find scholarships with{' '}
               <span className="text-emerald-700">
@@ -323,7 +323,7 @@ export function Home() {
             </h1>
 
             <p className="mt-3 text-base text-slate-600 sm:text-lg">
-              Verified eligibility and deadlines, simplified.
+              Your scholarships, clearly matched.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -409,14 +409,14 @@ export function Home() {
             )}
           </div>
 
-          {/* Hero Parallax Real Graduate Cutout Stage */}
-          <div className="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-md lg:self-end lg:-mb-20">
-            {/* Decorative subtle SVG globe motif peeking behind graduate */}
+          {/* Hero Parallax Graduate Portrait Stage */}
+          <div className="relative mx-auto w-full max-w-sm lg:col-span-6 lg:max-w-md">
+            {/* Decorative subtle SVG globe motif peeking behind portrait */}
             <svg
               aria-hidden="true"
               viewBox="0 0 240 240"
               fill="none"
-              className="pointer-events-none absolute top-4 right-2 -z-10 h-64 w-64 text-emerald-200/80"
+              className="pointer-events-none absolute -top-10 -right-10 -z-10 h-64 w-64 text-emerald-200/80"
             >
               <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 6" />
               <circle cx="120" cy="120" r="76" stroke="currentColor" strokeWidth="1.2" />
@@ -428,19 +428,19 @@ export function Home() {
 
             <div
               ref={heroCardRef}
-              className="relative flex items-end justify-center will-change-transform"
+              className="relative overflow-hidden rounded-3xl bg-white p-2 shadow-2xl shadow-emerald-950/15 ring-1 ring-emerald-100 will-change-transform"
             >
               <img
                 src={heroGraduateImg}
-                alt="University graduate in cap and gown raising graduation cap"
-                className="max-h-[430px] w-auto object-contain drop-shadow-[0_18px_32px_rgba(6,78,59,0.16)]"
+                alt="Smiling graduate wearing a graduation cap and gown with a green stole"
+                className="aspect-[4/4.6] max-h-[62vh] w-full rounded-2xl object-cover object-top"
               />
             </div>
 
             {/* Top-left floating chip */}
             <div
               ref={heroChipTopRef}
-              className="absolute top-8 left-0 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute top-6 -left-4 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -455,7 +455,7 @@ export function Home() {
             {/* Bottom-right floating chip */}
             <div
               ref={heroChipBottomRef}
-              className="absolute bottom-16 right-0 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-4 py-2 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute bottom-6 -right-4 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-4 py-2 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-700" />
               <span className="text-xs font-semibold text-slate-900">
