@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { DeadlineChip } from '../components/DeadlineChip.jsx';
 import { Badge, Card } from '../components/ui/index.js';
 import heroGraduateImg from '../assets/cole-keister-SRs7zDrj150-unsplash.jpg';
+import featuredGraduateImg from '../assets/Confident Graduate with Diploma.png';
 
 const DEGREE_LABELS = Object.fromEntries(
   DEGREE_LEVELS.map((d) => [d.value, d.label])
@@ -111,6 +112,7 @@ export function Home() {
   const stepCard2Ref = useRef(null);
 
   const featuredSectionRef = useRef(null);
+  const featImgRef = useRef(null);
   const featCard0Ref = useRef(null);
   const featCard1Ref = useRef(null);
   const featCard2Ref = useRef(null);
@@ -210,14 +212,17 @@ export function Home() {
 
       if (featuredSectionRef.current) {
         const p = getViewportProgress(featuredSectionRef.current);
+        if (featImgRef.current) {
+          featImgRef.current.style.transform = `translate3d(0, ${p * -22}px, 0)`;
+        }
         if (featCard0Ref.current) {
-          featCard0Ref.current.style.transform = `translate3d(0, ${p * -16}px, 0)`;
+          featCard0Ref.current.style.transform = `translate3d(${p * -8}px, ${p * 10}px, 0)`;
         }
         if (featCard1Ref.current) {
-          featCard1Ref.current.style.transform = `translate3d(0, ${p * 0}px, 0)`;
+          featCard1Ref.current.style.transform = `translate3d(${p * -4}px, ${p * 12}px, 0)`;
         }
         if (featCard2Ref.current) {
-          featCard2Ref.current.style.transform = `translate3d(0, ${p * 16}px, 0)`;
+          featCard2Ref.current.style.transform = `translate3d(${p * 0}px, ${p * 14}px, 0)`;
         }
       }
     };
@@ -595,75 +600,101 @@ export function Home() {
           ref={featuredSectionRef}
           className="mx-auto max-w-6xl px-4 py-16 sm:px-6"
         >
-          <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900">
-                Featured Scholarships
-              </h2>
-            </div>
-            <Link
-              to="/scholarships"
-              className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
-            >
-              View all {stats.total} scholarships &rarr;
-            </Link>
-          </Reveal>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {featured.map((item, idx) => (
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            {/* Left Side: Confident Graduate Cutout */}
+            <div className="relative mx-auto flex w-full max-w-sm items-end justify-center lg:col-span-5 lg:max-w-none">
               <div
-                key={item.id}
-                ref={featRefs[idx]}
-                className="will-change-transform"
-              >
-                <Reveal delay={idx * 90} className="h-full">
-                  <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <DeadlineChip deadline={item.deadline} />
-                      {Array.isArray(item.levels) && item.levels.length > 0 && (
-                        <Badge variant="neutral">
-                          {item.levels
-                            .map((lvl) => DEGREE_LABELS[lvl] || lvl)
-                            .join(', ')}
-                        </Badge>
-                      )}
-                    </div>
-                    <h3 className="mt-3 text-base font-semibold text-slate-900">
-                      <Link
-                        to={`/scholarships/${item.id}`}
-                        className="transition-colors hover:text-emerald-700"
-                      >
-                        {item.title}
-                      </Link>
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {item.provider || 'Not stated'} · {item.country || 'Not stated'}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-                    <Link
-                      to={`/scholarships/${item.id}`}
-                      className="font-semibold text-emerald-700 hover:text-emerald-900"
-                    >
-                      Inspect criteria &rarr;
-                    </Link>
-                    {item.sourceUrl && (
-                      <a
-                        href={item.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-slate-500 hover:text-slate-800"
-                      >
-                        Official site &nearr;
-                      </a>
-                    )}
-                  </div>
-                  </Card>
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-6 bottom-4 top-10 -z-10 rounded-full bg-emerald-100/75 blur-2xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-2 h-72 w-72 rounded-full border border-emerald-200/80 sm:h-80 sm:w-80 -z-10"
+              />
+              <div ref={featImgRef} className="relative will-change-transform">
+                <Reveal>
+                  <img
+                    src={featuredGraduateImg}
+                    alt="Confident graduate in emerald and black gown holding a diploma"
+                    className="max-h-[460px] w-auto object-contain drop-shadow-[0_18px_32px_rgba(6,78,59,0.16)]"
+                  />
                 </Reveal>
               </div>
-            ))}
+            </div>
+
+            {/* Right Side: Featured Scholarships List */}
+            <div className="lg:col-span-7">
+              <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-2xl font-bold text-slate-900">
+                    Featured Scholarships
+                  </h2>
+                </div>
+                <Link
+                  to="/scholarships"
+                  className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
+                >
+                  View all {stats.total} scholarships &rarr;
+                </Link>
+              </Reveal>
+
+              <div className="space-y-4">
+                {featured.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    ref={featRefs[idx]}
+                    className="will-change-transform"
+                  >
+                    <Reveal delay={idx * 90}>
+                      <Card className="flex flex-col justify-between gap-3 border-slate-200 transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg sm:flex-row sm:items-center">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <DeadlineChip deadline={item.deadline} />
+                            {Array.isArray(item.levels) && item.levels.length > 0 && (
+                              <Badge variant="neutral">
+                                {item.levels
+                                  .map((lvl) => DEGREE_LABELS[lvl] || lvl)
+                                  .join(', ')}
+                              </Badge>
+                            )}
+                          </div>
+                          <h3 className="mt-2.5 text-base font-semibold text-slate-900">
+                            <Link
+                              to={`/scholarships/${item.id}`}
+                              className="transition-colors hover:text-emerald-700"
+                            >
+                              {item.title}
+                            </Link>
+                          </h3>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            {item.provider || 'Not stated'} · {item.country || 'Not stated'}
+                          </p>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-4 border-t border-slate-100 pt-3 text-xs sm:border-t-0 sm:pt-0">
+                          <Link
+                            to={`/scholarships/${item.id}`}
+                            className="font-semibold text-emerald-700 hover:text-emerald-900"
+                          >
+                            Inspect criteria &rarr;
+                          </Link>
+                          {item.sourceUrl && (
+                            <a
+                              href={item.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-slate-500 hover:text-slate-800"
+                            >
+                              Official site &nearr;
+                            </a>
+                          )}
+                        </div>
+                      </Card>
+                    </Reveal>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
       )}
