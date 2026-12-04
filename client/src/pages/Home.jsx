@@ -137,7 +137,6 @@ export function Home() {
   const [loading, setLoading] = useState(true);
 
   // Refs for GPU-accelerated 60fps parallax without React re-renders
-  const progressBarRef = useRef(null);
   const heroBgRef = useRef(null);
   const heroOrbLeftRef = useRef(null);
   const heroOrbRightRef = useRef(null);
@@ -192,15 +191,6 @@ export function Home() {
     const updateParallax = () => {
       rafId = null;
       const sy = window.scrollY || 0;
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      const scrollRatio = Math.max(0, Math.min(1, sy / maxScroll));
-
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${scrollRatio})`;
-      }
 
       // Hero section opposing depth layers
       const drift = Math.min(sy, 720);
@@ -315,15 +305,6 @@ export function Home() {
 
   return (
     <div className="overflow-x-hidden">
-      {/* Top scroll progress indicator */}
-      <div className="pointer-events-none fixed top-16 right-0 left-0 z-30 h-[3px] bg-transparent">
-        <div
-          ref={progressBarRef}
-          style={{ transform: 'scaleX(0)' }}
-          className="h-full origin-left bg-gradient-to-r from-emerald-700 via-teal-500 to-amber-500 will-change-transform"
-        />
-      </div>
-
       {/* Parallax Hero Section */}
       <section className="relative isolate overflow-hidden border-b border-emerald-100/80 bg-gradient-to-br from-[#F8FAF9] via-emerald-50/75 to-amber-50/45">
         <div
@@ -357,13 +338,9 @@ export function Home() {
           />
         </div>
 
-        <div className="mx-auto grid min-h-[78vh] max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pt-8 pb-14 sm:px-6 lg:grid-cols-12 lg:pt-10 lg:pb-16">
           {/* Hero Copy */}
           <div ref={heroCopyRef} className="lg:col-span-6 will-change-transform">
-            <Badge variant="primary" className="mb-4 shadow-xs">
-              Transparent International Scholarship Discovery
-            </Badge>
-
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
               Find scholarships with{' '}
               <span className="bg-gradient-to-r from-emerald-700 via-teal-700 to-amber-600 bg-clip-text text-transparent">
