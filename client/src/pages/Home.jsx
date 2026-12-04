@@ -279,14 +279,14 @@ export function Home() {
   return (
     <div className="overflow-x-hidden">
       {/* Hero Section */}
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#F8FAF9] via-emerald-50/75 to-amber-50/45">
+      <section className="relative isolate overflow-hidden bg-gradient-to-b from-emerald-50/75 to-[#F8FAF9]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           <svg
             ref={heroBgRef}
-            className="absolute inset-0 h-[120%] w-full text-emerald-200/55 will-change-transform"
+            className="absolute inset-0 h-[120%] w-full text-emerald-200/50 will-change-transform"
           >
             <defs>
               <pattern
@@ -303,11 +303,11 @@ export function Home() {
 
           <div
             ref={heroOrbRightRef}
-            className="absolute -top-28 right-[6%] h-96 w-96 rounded-full bg-emerald-300/30 blur-3xl will-change-transform"
+            className="absolute -top-28 right-[6%] h-96 w-96 rounded-full bg-emerald-200/35 blur-3xl will-change-transform"
           />
           <div
             ref={heroOrbLeftRef}
-            className="absolute -bottom-24 left-[4%] h-80 w-80 rounded-full bg-amber-200/35 blur-3xl will-change-transform"
+            className="absolute -bottom-24 left-[4%] h-80 w-80 rounded-full bg-emerald-100/50 blur-3xl will-change-transform"
           />
         </div>
 
@@ -316,14 +316,14 @@ export function Home() {
           <div ref={heroCopyRef} className="lg:col-span-6 lg:pb-6 will-change-transform">
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
               Find scholarships with{' '}
-              <span className="bg-gradient-to-r from-emerald-700 via-teal-700 to-amber-600 bg-clip-text text-transparent">
+              <span className="text-emerald-700">
                 clear, rule-based
               </span>{' '}
               eligibility
             </h1>
 
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Match your academic profile against published requirements and track deadlines without guesswork.
+            <p className="mt-3 text-base text-slate-600 sm:text-lg">
+              Verified eligibility and deadlines, simplified.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
@@ -331,7 +331,7 @@ export function Home() {
                 <>
                   <Link
                     to="/matches"
-                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-800 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-700/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-emerald-900 hover:shadow-xl hover:shadow-emerald-700/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-700/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-xl active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                   >
                     <span>View My Matches</span>
                     <svg
@@ -354,7 +354,7 @@ export function Home() {
                 <>
                   <Link
                     to="/register"
-                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-800 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-700/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-emerald-900 hover:shadow-xl hover:shadow-emerald-700/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-700/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-800 hover:shadow-xl active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                   >
                     <span>Get Started Free</span>
                     <svg
@@ -440,13 +440,9 @@ export function Home() {
             {/* Bottom-right floating chip */}
             <div
               ref={heroChipBottomRef}
-              className="absolute bottom-14 right-3 z-20 hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-white/95 px-4 py-2.5 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute bottom-14 right-3 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-4 py-2 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
             >
-              <div className="flex -space-x-1">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-700 ring-2 ring-white" />
-                <span className="h-2.5 w-2.5 rounded-full bg-teal-500 ring-2 ring-white" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white" />
-              </div>
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-700" />
               <span className="text-xs font-semibold text-slate-900">
                 {loading ? 'Loading catalog...' : `${stats.total} Scholarships Synced`}
               </span>
@@ -463,7 +459,7 @@ export function Home() {
             ref={heroWaveBackRef}
             viewBox="0 0 1440 120"
             preserveAspectRatio="none"
-            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-emerald-200/55 will-change-transform"
+            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-emerald-100/75 will-change-transform"
           >
             <path d="M0,48 C180,104 360,4 540,54 C720,104 900,8 1080,54 C1260,100 1350,36 1440,56 L1440,120 L0,120 Z" />
           </svg>
@@ -471,26 +467,9 @@ export function Home() {
             ref={heroWaveFrontRef}
             viewBox="0 0 1440 120"
             preserveAspectRatio="none"
-            className="absolute bottom-0 -left-[15%] h-full w-[130%] will-change-transform"
+            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-[#F8FAF9] will-change-transform"
           >
-            <defs>
-              <linearGradient id="wave-gold-lining" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#F59E0B" />
-                <stop offset="50%" stopColor="#D97706" />
-                <stop offset="100%" stopColor="#FBBF24" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0,72 C200,16 380,108 580,62 C780,16 960,106 1160,64 C1300,34 1380,68 1440,78 L1440,120 L0,120 Z"
-              fill="#F8FAF9"
-            />
-            <path
-              d="M0,72 C200,16 380,108 580,62 C780,16 960,106 1160,64 C1300,34 1380,68 1440,78"
-              fill="none"
-              stroke="url(#wave-gold-lining)"
-              strokeWidth="3.5"
-              vectorEffect="non-scaling-stroke"
-            />
+            <path d="M0,72 C200,16 380,108 580,62 C780,16 960,106 1160,64 C1300,34 1380,68 1440,78 L1440,120 L0,120 Z" />
           </svg>
         </div>
       </section>
@@ -504,7 +483,7 @@ export function Home() {
           <div className="grid gap-5 sm:grid-cols-3">
             <div ref={statCard0Ref} className="will-change-transform">
               <Reveal delay={0}>
-                <div className="rounded-2xl border border-emerald-100/90 bg-white/95 p-6 text-center shadow-lg shadow-emerald-950/5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-lg shadow-emerald-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
                   <p className="text-3xl font-bold text-emerald-700">{stats.total}</p>
                   <p className="mt-1.5 text-sm font-semibold text-slate-800">
                     Scholarships in Catalog
@@ -515,8 +494,8 @@ export function Home() {
 
             <div ref={statCard1Ref} className="will-change-transform">
               <Reveal delay={90}>
-                <div className="rounded-2xl border border-teal-100/90 bg-white/95 p-6 text-center shadow-lg shadow-emerald-950/5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                  <p className="text-3xl font-bold text-teal-600">{stats.countries}</p>
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-lg shadow-emerald-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <p className="text-3xl font-bold text-emerald-700">{stats.countries}</p>
                   <p className="mt-1.5 text-sm font-semibold text-slate-800">
                     Study Destinations
                   </p>
@@ -526,8 +505,8 @@ export function Home() {
 
             <div ref={statCard2Ref} className="will-change-transform">
               <Reveal delay={180}>
-                <div className="rounded-2xl border border-amber-100/90 bg-white/95 p-6 text-center shadow-lg shadow-emerald-950/5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-                  <p className="text-3xl font-bold text-amber-600">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-lg shadow-emerald-950/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <p className="text-3xl font-bold text-emerald-700">
                     {stats.withRequirements}
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-slate-800">
@@ -543,7 +522,7 @@ export function Home() {
       {/* How ScholarMatch Works — Compact Parallax Showcase Band */}
       <section
         ref={stepsSectionRef}
-        className="relative isolate mt-6 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 py-20 text-white"
+        className="relative isolate mt-6 overflow-hidden bg-emerald-950 py-20 text-white"
       >
         <div
           aria-hidden="true"
@@ -551,11 +530,11 @@ export function Home() {
         >
           <div
             ref={stepsRingARef}
-            className="absolute -top-24 -left-24 h-96 w-96 rounded-full border border-emerald-500/20 bg-emerald-600/10 will-change-transform"
+            className="absolute -top-24 -left-24 h-96 w-96 rounded-full border border-emerald-500/20 bg-emerald-800/15 will-change-transform"
           />
           <div
             ref={stepsRingBRef}
-            className="absolute -bottom-28 -right-20 h-[26rem] w-[26rem] rounded-full border border-teal-300/20 bg-teal-400/10 will-change-transform"
+            className="absolute -bottom-28 -right-20 h-[26rem] w-[26rem] rounded-full border border-emerald-400/20 bg-emerald-700/15 will-change-transform"
           />
         </div>
 
@@ -564,7 +543,7 @@ export function Home() {
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               How ScholarMatch Works
             </h2>
-            <p className="mt-2 text-sm text-emerald-100/85">
+            <p className="mt-2 text-sm text-emerald-100/80">
               Honest rule-based checks without guessing hidden criteria.
             </p>
           </Reveal>
@@ -577,8 +556,8 @@ export function Home() {
                 className="will-change-transform"
               >
                 <Reveal delay={idx * 90} className="h-full">
-                  <div className="h-full rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-white/15">
-                    <span className="text-xs font-bold tracking-wider text-amber-300">
+                  <div className="h-full rounded-2xl border border-emerald-800/70 bg-emerald-900/50 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-emerald-900/70">
+                    <span className="text-xs font-bold tracking-wider text-emerald-300">
                       STEP {item.step}
                     </span>
                     <h3 className="mt-2 text-base font-semibold text-white">
