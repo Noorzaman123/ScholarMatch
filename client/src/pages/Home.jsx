@@ -154,31 +154,30 @@ export function Home() {
         heroOrbRightRef.current.style.transform = `translate3d(${drift * 0.28}px, ${drift * 0.65}px, 0) scale(${1 + drift * 0.0004})`;
       }
       if (heroCopyRef.current) {
-        heroCopyRef.current.style.transform = `translate3d(0, ${drift * -0.34}px, 0)`;
-        heroCopyRef.current.style.opacity = String(Math.max(0.15, 1 - drift / 620));
+        heroCopyRef.current.style.transform = `translate3d(0, ${drift * -0.22}px, 0)`;
+        heroCopyRef.current.style.opacity = String(Math.max(0.25, 1 - drift / 680));
       }
       if (heroCardRef.current) {
-        const scale = Math.max(0.86, 1 - drift * 0.00025);
-        heroCardRef.current.style.transform = `translate3d(0, ${drift * 0.26}px, 0) scale(${scale})`;
+        const scale = Math.max(0.9, 1 - drift * 0.00018);
+        heroCardRef.current.style.transform = `translate3d(0, ${drift * 0.14}px, 0) scale(${scale})`;
       }
       if (heroChipTopRef.current) {
-        heroChipTopRef.current.style.transform = `translate3d(${drift * -0.22}px, ${drift * -0.62}px, 0)`;
+        heroChipTopRef.current.style.transform = `translate3d(${drift * -0.14}px, ${drift * -0.36}px, 0)`;
       }
       if (heroChipBottomRef.current) {
-        heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.22}px, ${drift * -0.72}px, 0)`;
+        heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.14}px, ${drift * -0.38}px, 0)`;
       }
 
       if (statsSectionRef.current) {
         const p = getViewportProgress(statsSectionRef.current);
-        const focusScale = 1 + (1 - Math.abs(p)) * 0.03;
         if (statCard0Ref.current) {
-          statCard0Ref.current.style.transform = `translate3d(${p * -22}px, ${p * -64}px, 0) scale(${focusScale})`;
+          statCard0Ref.current.style.transform = `translate3d(0, ${p * -18}px, 0)`;
         }
         if (statCard1Ref.current) {
-          statCard1Ref.current.style.transform = `translate3d(0, ${p * -12}px, 0) scale(${1 + (1 - Math.abs(p)) * 0.05})`;
+          statCard1Ref.current.style.transform = `translate3d(0, ${p * 0}px, 0)`;
         }
         if (statCard2Ref.current) {
-          statCard2Ref.current.style.transform = `translate3d(${p * 22}px, ${p * 54}px, 0) scale(${focusScale})`;
+          statCard2Ref.current.style.transform = `translate3d(0, ${p * 18}px, 0)`;
         }
       }
 
@@ -191,26 +190,26 @@ export function Home() {
           stepsRingBRef.current.style.transform = `translate3d(${p * -120}px, ${p * 90}px, 0) rotate(${p * -28}deg)`;
         }
         if (stepCard0Ref.current) {
-          stepCard0Ref.current.style.transform = `translate3d(${p * -18}px, ${p * -56}px, 0)`;
+          stepCard0Ref.current.style.transform = `translate3d(0, ${p * -20}px, 0)`;
         }
         if (stepCard1Ref.current) {
-          stepCard1Ref.current.style.transform = `translate3d(0, ${p * 8}px, 0)`;
+          stepCard1Ref.current.style.transform = `translate3d(0, ${p * 0}px, 0)`;
         }
         if (stepCard2Ref.current) {
-          stepCard2Ref.current.style.transform = `translate3d(${p * 18}px, ${p * 62}px, 0)`;
+          stepCard2Ref.current.style.transform = `translate3d(0, ${p * 20}px, 0)`;
         }
       }
 
       if (featuredSectionRef.current) {
         const p = getViewportProgress(featuredSectionRef.current);
         if (featCard0Ref.current) {
-          featCard0Ref.current.style.transform = `translate3d(0, ${p * -38}px, 0)`;
+          featCard0Ref.current.style.transform = `translate3d(0, ${p * -16}px, 0)`;
         }
         if (featCard1Ref.current) {
           featCard1Ref.current.style.transform = `translate3d(0, ${p * 0}px, 0)`;
         }
         if (featCard2Ref.current) {
-          featCard2Ref.current.style.transform = `translate3d(0, ${p * 38}px, 0)`;
+          featCard2Ref.current.style.transform = `translate3d(0, ${p * 16}px, 0)`;
         }
       }
     };
@@ -418,7 +417,7 @@ export function Home() {
             {/* Top-left floating chip */}
             <div
               ref={heroChipTopRef}
-              className="absolute -top-3 left-2 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute top-2 left-2 z-10 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -433,7 +432,7 @@ export function Home() {
             {/* Bottom-right floating chip */}
             <div
               ref={heroChipBottomRef}
-              className="absolute -bottom-4 right-2 hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-white/95 px-4 py-2.5 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute bottom-3 right-3 z-10 hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-white/95 px-4 py-2.5 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <div className="flex -space-x-1">
                 <span className="h-2.5 w-2.5 rounded-full bg-emerald-700 ring-2 ring-white" />
@@ -452,7 +451,7 @@ export function Home() {
       {!loading && stats.total > 0 && (
         <section
           ref={statsSectionRef}
-          className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6"
+          className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6"
         >
           <div className="grid gap-5 sm:grid-cols-3">
             <div ref={statCard0Ref} className="will-change-transform">
@@ -496,7 +495,7 @@ export function Home() {
       {/* How ScholarMatch Works — Compact Parallax Showcase Band */}
       <section
         ref={stepsSectionRef}
-        className="relative isolate mt-14 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 py-16 text-white"
+        className="relative isolate mt-6 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 py-20 text-white"
       >
         <div
           aria-hidden="true"
