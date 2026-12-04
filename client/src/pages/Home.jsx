@@ -302,7 +302,7 @@ export function Home() {
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-24 sm:px-6 lg:grid-cols-12 lg:pt-10 lg:pb-28">
           {/* Hero Copy */}
           <div ref={heroCopyRef} className="lg:col-span-6 lg:pb-4 will-change-transform">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl sm:leading-[1.18]">
               Find scholarships with{' '}
               <span className="text-emerald-700">
                 clear, rule-based
@@ -310,7 +310,7 @@ export function Home() {
               eligibility
             </h1>
 
-            <p className="mt-3 text-base text-slate-600 sm:text-lg">
+            <p className="mt-3 text-sm text-slate-600 sm:text-base">
               Your scholarships, clearly matched.
             </p>
 

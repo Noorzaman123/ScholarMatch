@@ -119,7 +119,7 @@ export function Navbar() {
             : '-translate-y-full opacity-0 pointer-events-none'
         )}
       >
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex h-14 w-full items-center justify-between gap-4 px-4 sm:px-8">
           <Link
             to="/"
             onClick={closeMenu}
