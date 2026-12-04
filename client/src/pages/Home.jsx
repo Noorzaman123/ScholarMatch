@@ -471,9 +471,26 @@ export function Home() {
             ref={heroWaveFrontRef}
             viewBox="0 0 1440 120"
             preserveAspectRatio="none"
-            className="absolute bottom-0 -left-[15%] h-full w-[130%] fill-[#F8FAF9] will-change-transform"
+            className="absolute bottom-0 -left-[15%] h-full w-[130%] will-change-transform"
           >
-            <path d="M0,72 C200,16 380,108 580,62 C780,16 960,106 1160,64 C1300,34 1380,68 1440,78 L1440,120 L0,120 Z" />
+            <defs>
+              <linearGradient id="wave-gold-lining" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#F59E0B" />
+                <stop offset="50%" stopColor="#D97706" />
+                <stop offset="100%" stopColor="#FBBF24" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0,72 C200,16 380,108 580,62 C780,16 960,106 1160,64 C1300,34 1380,68 1440,78 L1440,120 L0,120 Z"
+              fill="#F8FAF9"
+            />
+            <path
+              d="M0,72 C200,16 380,108 580,62 C780,16 960,106 1160,64 C1300,34 1380,68 1440,78"
+              fill="none"
+              stroke="url(#wave-gold-lining)"
+              strokeWidth="3.5"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
         </div>
       </section>
