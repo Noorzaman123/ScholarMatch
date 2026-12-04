@@ -144,7 +144,7 @@ export function Matches() {
               type="checkbox"
               checked={hideFundingMismatches}
               onChange={(e) => setHideFundingMismatches(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+              className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
             />
             <span>Hide funding mismatches</span>
           </label>

@@ -162,7 +162,7 @@ export function Admin() {
                     <td className="px-4 py-3">
                       <Link
                         to={`/scholarships/${item.id}`}
-                        className="font-medium text-slate-900 hover:text-indigo-600"
+                        className="font-medium text-slate-900 hover:text-emerald-700"
                       >
                         {item.title}
                       </Link>

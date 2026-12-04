@@ -37,7 +37,7 @@ export function ExplainMatchBox({ scholarship, evaluation, profile }) {
         size="sm"
         loading={loading}
         onClick={handleToggle}
-        className="text-indigo-700 hover:bg-indigo-50"
+        className="text-emerald-700 hover:bg-emerald-50"
       >
         {open ? 'Hide explanation' : 'Explain this match'}
       </Button>
@@ -47,9 +47,9 @@ export function ExplainMatchBox({ scholarship, evaluation, profile }) {
       )}
 
       {open && result && (
-        <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 p-3.5 text-sm text-slate-800">
+        <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-3.5 text-sm text-slate-800">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold text-indigo-900">
+            <span className="text-xs font-semibold text-teal-900">
               Plain-language match summary
             </span>
           </div>
@@ -58,7 +58,7 @@ export function ExplainMatchBox({ scholarship, evaluation, profile }) {
             {result.explanation}
           </div>
 
-          <p className="mt-2.5 border-t border-indigo-200/70 pt-2 text-[11px] text-indigo-900/80">
+          <p className="mt-2.5 border-t border-teal-200/70 pt-2 text-[11px] text-teal-900/80">
             {result.disclaimer}
           </p>
         </div>

@@ -79,7 +79,7 @@ function ApplicationRow({ application, scholarship, onUpdate, onRemove }) {
             {scholarship ? (
               <Link
                 to={`/scholarships/${scholarship.id}`}
-                className="hover:text-indigo-600"
+                className="hover:text-emerald-700"
               >
                 {scholarship.title}
               </Link>
@@ -116,7 +116,7 @@ function ApplicationRow({ application, scholarship, onUpdate, onRemove }) {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Add referee reminders, required documents, essay status..."
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
         />
       </div>
 

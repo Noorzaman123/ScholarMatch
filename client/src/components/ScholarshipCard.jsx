@@ -73,7 +73,7 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
           <h2 className="pt-1 text-lg font-semibold text-slate-900">
             <Link
               to={`/scholarships/${scholarship.id}`}
-              className="hover:text-indigo-600 transition-colors"
+              className="hover:text-emerald-700 transition-colors"
             >
               {scholarship.title}
             </Link>
@@ -114,7 +114,7 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
             <button
               type="button"
               onClick={() => setShowRequirements((prev) => !prev)}
-              className="font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer"
+              className="font-medium text-emerald-700 hover:text-emerald-900 cursor-pointer"
             >
               {showRequirements ? 'Hide' : 'Show'}
             </button>
@@ -172,7 +172,7 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
               href={scholarship.attributionUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-slate-500 hover:text-indigo-600"
+              className="text-xs font-medium text-slate-500 hover:text-emerald-700"
             >
               StudyQA &nearr;
             </a>
@@ -182,7 +182,7 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
               href={scholarship.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-slate-600 hover:text-indigo-600"
+              className="text-xs font-medium text-slate-600 hover:text-emerald-700"
             >
               Official site &nearr;
             </a>

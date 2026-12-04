@@ -90,7 +90,7 @@ export function Login() {
           Don&apos;t have an account?{' '}
           <Link
             to="/register"
-            className="font-medium text-indigo-600 hover:text-indigo-500"
+            className="font-medium text-emerald-700 hover:text-emerald-600"
           >
             Create one
           </Link>

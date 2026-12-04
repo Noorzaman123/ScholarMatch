@@ -15,7 +15,7 @@ export function Spinner({ size = 'md', className = '', label = 'Loading...' }) {
     >
       <span
         className={cn(
-          'animate-spin rounded-full border-indigo-600 border-t-transparent',
+          'animate-spin rounded-full border-emerald-700 border-t-transparent',
           SIZES[size] || SIZES.md
         )}
       />

@@ -3,11 +3,11 @@ import { Spinner } from './Spinner.jsx';
 
 const VARIANTS = {
   primary:
-    'bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-500 shadow-sm',
+    'bg-emerald-700 text-white hover:bg-emerald-800 focus-visible:ring-emerald-600 shadow-sm',
   secondary:
     'bg-slate-800 text-white hover:bg-slate-900 focus-visible:ring-slate-600 shadow-sm',
   outline:
-    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-indigo-500',
+    'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus-visible:ring-emerald-600',
   ghost:
     'bg-transparent text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-400',
   danger:

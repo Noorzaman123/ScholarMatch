@@ -122,7 +122,7 @@ export function Register() {
           Already have an account?{' '}
           <Link
             to="/login"
-            className="font-medium text-indigo-600 hover:text-indigo-500"
+            className="font-medium text-emerald-700 hover:text-emerald-600"
           >
             Sign in
           </Link>

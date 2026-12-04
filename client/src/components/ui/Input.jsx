@@ -32,7 +32,7 @@ export function Input({
           'focus:outline-none focus:ring-2 focus:ring-offset-0',
           error
             ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-            : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200',
+            : 'border-slate-300 focus:border-emerald-600 focus:ring-emerald-200',
           'disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed',
           className
         )}

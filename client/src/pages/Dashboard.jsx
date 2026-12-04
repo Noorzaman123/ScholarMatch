@@ -153,7 +153,7 @@ export function Dashboard() {
 
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
               <div
-                className="h-full rounded-full bg-indigo-600 transition-all"
+                className="h-full rounded-full bg-emerald-700 transition-all"
                 style={{ width: `${completeness}%` }}
               />
             </div>
@@ -211,7 +211,7 @@ export function Dashboard() {
                 <CardTitle>Next 3 Deadlines</CardTitle>
                 <Link
                   to="/deadlines"
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-500"
+                  className="text-xs font-medium text-emerald-700 hover:text-emerald-600"
                 >
                   View all &rarr;
                 </Link>
@@ -237,7 +237,7 @@ export function Dashboard() {
                     <div className="min-w-0">
                       <Link
                         to={`/scholarships/${scholarship.id}`}
-                        className="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600"
+                        className="block truncate text-sm font-medium text-slate-900 hover:text-emerald-700"
                       >
                         {scholarship.title}
                       </Link>
@@ -263,7 +263,7 @@ export function Dashboard() {
                 <CardTitle>Top 3 Matches</CardTitle>
                 <Link
                   to="/matches"
-                  className="text-xs font-medium text-indigo-600 hover:text-indigo-500"
+                  className="text-xs font-medium text-emerald-700 hover:text-emerald-600"
                 >
                   All matches &rarr;
                 </Link>
@@ -293,7 +293,7 @@ export function Dashboard() {
                       <div className="min-w-0">
                         <Link
                           to={`/scholarships/${scholarship.id}`}
-                          className="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600"
+                          className="block truncate text-sm font-medium text-slate-900 hover:text-emerald-700"
                         >
                           {scholarship.title}
                         </Link>

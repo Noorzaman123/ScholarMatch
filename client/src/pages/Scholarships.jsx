@@ -268,7 +268,7 @@ export function Scholarships() {
                   setOpenOnly(e.target.checked);
                   setPage(1);
                 }}
-                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
               />
               <span>Open applications only</span>
             </label>
@@ -282,7 +282,7 @@ export function Scholarships() {
                     setMatchProfileFunding(e.target.checked);
                     setPage(1);
                   }}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
                 />
                 <span>Match my profile funding</span>
               </label>

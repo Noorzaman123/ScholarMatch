@@ -76,7 +76,7 @@ export function MultiSelect({
           'focus:outline-none focus:ring-2 focus:ring-offset-0',
           error
             ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-200'
-            : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200',
+            : 'border-slate-300 focus:border-emerald-600 focus:ring-emerald-200',
           disabled && 'bg-slate-100 cursor-not-allowed opacity-75'
         )}
       >
@@ -87,7 +87,7 @@ export function MultiSelect({
             value.map((val) => (
               <span
                 key={val}
-                className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-200"
+                className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800 ring-1 ring-inset ring-emerald-200"
               >
                 {getLabel(val)}
                 <span
@@ -101,7 +101,7 @@ export function MultiSelect({
                       removeOption(val, e);
                     }
                   }}
-                  className="ml-0.5 rounded hover:bg-indigo-200/70 px-0.5 text-indigo-600"
+                  className="ml-0.5 rounded hover:bg-emerald-200/70 px-0.5 text-emerald-700"
                 >
                   ×
                 </span>
@@ -134,7 +134,7 @@ export function MultiSelect({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter options..."
-              className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
+              className="w-full rounded-md border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none"
             />
           </div>
           <ul className="max-h-52 overflow-y-auto py-1">
@@ -151,7 +151,7 @@ export function MultiSelect({
                       className={cn(
                         'flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm transition-colors cursor-pointer',
                         checked
-                          ? 'bg-indigo-50/70 text-indigo-800 font-medium'
+                          ? 'bg-emerald-50/70 text-emerald-900 font-medium'
                           : 'text-slate-700 hover:bg-slate-50'
                       )}
                     >
@@ -160,7 +160,7 @@ export function MultiSelect({
                         checked={checked}
                         readOnly
                         tabIndex={-1}
-                        className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
                       />
                       <span>{opt.label}</span>
                     </button>

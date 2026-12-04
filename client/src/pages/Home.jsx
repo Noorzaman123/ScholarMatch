@@ -17,7 +17,7 @@ const HOW_IT_WORKS = [
     title: 'Build Your Academic Profile',
     description:
       'Enter your GPA, degree level, nationality, IELTS score, target countries, and multi-select funding preferences once.',
-    accent: 'from-indigo-500 to-indigo-600',
+    accent: 'from-emerald-600 to-emerald-700',
   },
   {
     step: '02',
@@ -40,7 +40,7 @@ const HIGHLIGHTS = [
     title: 'Deterministic eligibility engine',
     description:
       'Code checks hard and soft rules consistently so you know exactly why an award fits or what still needs confirmation.',
-    tone: 'bg-indigo-50 text-indigo-600',
+    tone: 'bg-emerald-50 text-emerald-700',
     icon: (
       <path
         strokeLinecap="round"
@@ -320,19 +320,19 @@ export function Home() {
         <div
           ref={progressBarRef}
           style={{ transform: 'scaleX(0)' }}
-          className="h-full origin-left bg-gradient-to-r from-indigo-600 via-teal-500 to-amber-500 will-change-transform"
+          className="h-full origin-left bg-gradient-to-r from-emerald-700 via-teal-500 to-amber-500 will-change-transform"
         />
       </div>
 
       {/* Parallax Hero Section */}
-      <section className="relative isolate overflow-hidden border-b border-indigo-100/80 bg-gradient-to-br from-slate-50 via-indigo-50/75 to-teal-50/60">
+      <section className="relative isolate overflow-hidden border-b border-emerald-100/80 bg-gradient-to-br from-[#F8FAF9] via-emerald-50/75 to-amber-50/45">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           <svg
             ref={heroBgRef}
-            className="absolute inset-0 h-[120%] w-full text-indigo-200/50 will-change-transform"
+            className="absolute inset-0 h-[120%] w-full text-emerald-200/55 will-change-transform"
           >
             <defs>
               <pattern
@@ -349,11 +349,11 @@ export function Home() {
 
           <div
             ref={heroOrbRightRef}
-            className="absolute -top-28 right-[6%] h-96 w-96 rounded-full bg-indigo-300/35 blur-3xl will-change-transform"
+            className="absolute -top-28 right-[6%] h-96 w-96 rounded-full bg-emerald-300/30 blur-3xl will-change-transform"
           />
           <div
             ref={heroOrbLeftRef}
-            className="absolute -bottom-24 left-[4%] h-80 w-80 rounded-full bg-teal-300/30 blur-3xl will-change-transform"
+            className="absolute -bottom-24 left-[4%] h-80 w-80 rounded-full bg-amber-200/35 blur-3xl will-change-transform"
           />
         </div>
 
@@ -366,7 +366,7 @@ export function Home() {
 
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
               Find scholarships with{' '}
-              <span className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-teal-600 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-emerald-700 via-teal-700 to-amber-600 bg-clip-text text-transparent">
                 clear, rule-based
               </span>{' '}
               eligibility
@@ -381,7 +381,7 @@ export function Home() {
                 <>
                   <Link
                     to="/matches"
-                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-indigo-700 hover:to-indigo-800 hover:shadow-xl hover:shadow-indigo-600/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-800 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-700/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-emerald-900 hover:shadow-xl hover:shadow-emerald-700/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                   >
                     <span>View My Matches</span>
                     <svg
@@ -395,7 +395,7 @@ export function Home() {
                   </Link>
                   <Link
                     to="/dashboard"
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white/90 px-6 py-3 text-base font-semibold text-slate-800 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-white hover:text-indigo-700 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white/90 px-6 py-3 text-base font-semibold text-slate-800 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-white hover:text-emerald-800 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                   >
                     <span>Open Dashboard</span>
                   </Link>
@@ -404,7 +404,7 @@ export function Home() {
                 <>
                   <Link
                     to="/register"
-                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-indigo-700 hover:to-indigo-800 hover:shadow-xl hover:shadow-indigo-600/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                    className="group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-700 to-emerald-800 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-700/25 transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-800 hover:to-emerald-900 hover:shadow-xl hover:shadow-emerald-700/30 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                   >
                     <span>Get Started Free</span>
                     <svg
@@ -418,10 +418,10 @@ export function Home() {
                   </Link>
                   <Link
                     to="/scholarships"
-                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white/90 px-6 py-3 text-base font-semibold text-slate-800 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-white hover:text-indigo-700 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                    className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white/90 px-6 py-3 text-base font-semibold text-slate-800 shadow-xs backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-white hover:text-emerald-800 hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                   >
                     <svg
-                      className="h-4 w-4 text-indigo-600"
+                      className="h-4 w-4 text-emerald-700"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -441,7 +441,7 @@ export function Home() {
                 {' · '}
                 <Link
                   to="/scholarships"
-                  className="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                  className="font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
                 >
                   Explore full catalog &rarr;
                 </Link>
@@ -452,7 +452,7 @@ export function Home() {
                   Already have an account?{' '}
                   <Link
                     to="/login"
-                    className="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline"
+                    className="font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
                   >
                     Sign in &rarr;
                   </Link>
@@ -463,7 +463,7 @@ export function Home() {
                     Deterministic rules (no guessing)
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
                     Direct official provider links
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -511,10 +511,10 @@ export function Home() {
             {/* Bottom-right opposing parallax catalog badge */}
             <div
               ref={heroChipBottomRef}
-              className="absolute -bottom-5 right-2 hidden items-center gap-3 rounded-2xl border border-indigo-100 bg-white/95 px-4 py-3 shadow-lg shadow-indigo-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute -bottom-5 right-2 hidden items-center gap-3 rounded-2xl border border-emerald-100 bg-white/95 px-4 py-3 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <div className="flex -space-x-1.5">
-                <span className="h-3 w-3 rounded-full bg-indigo-600 ring-2 ring-white" />
+                <span className="h-3 w-3 rounded-full bg-emerald-700 ring-2 ring-white" />
                 <span className="h-3 w-3 rounded-full bg-teal-500 ring-2 ring-white" />
                 <span className="h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
               </div>
@@ -541,7 +541,7 @@ export function Home() {
           <Reveal>
             <div className="grid gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-lg shadow-slate-900/5 sm:grid-cols-3">
               <div className="text-center sm:border-r sm:border-slate-100">
-                <p className="text-3xl font-bold text-indigo-600">{stats.total}</p>
+                <p className="text-3xl font-bold text-emerald-700">{stats.total}</p>
                 <p className="mt-1 text-sm font-medium text-slate-800">
                   Scholarships in Catalog
                 </p>
@@ -577,7 +577,7 @@ export function Home() {
       {/* Full-Bleed Dark Parallax Depth Showcase Band */}
       <section
         ref={showcaseSectionRef}
-        className="relative isolate mt-16 overflow-hidden bg-gradient-to-br from-indigo-950 via-indigo-900 to-teal-900 py-20 text-white"
+        className="relative isolate mt-16 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 py-20 text-white"
       >
         {/* Opposing geometric orbital parallax rings */}
         <div
@@ -586,7 +586,7 @@ export function Home() {
         >
           <div
             ref={showcaseRingARef}
-            className="absolute -top-24 -left-24 h-96 w-96 rounded-full border border-indigo-400/20 bg-indigo-500/10 blur-xs will-change-transform"
+            className="absolute -top-24 -left-24 h-96 w-96 rounded-full border border-emerald-500/20 bg-emerald-600/10 blur-xs will-change-transform"
           />
           <div
             ref={showcaseRingBRef}
@@ -603,7 +603,7 @@ export function Home() {
               <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-4xl">
                 Every criterion separated cleanly into Met, Missing, and Unknown
               </h2>
-              <p className="mt-4 text-sm leading-relaxed text-indigo-100/90 sm:text-base">
+              <p className="mt-4 text-sm leading-relaxed text-emerald-100/90 sm:text-base">
                 Unlike generic scholarship aggregators that hide criteria or guess scores, ScholarMatch checks your exact GPA, IELTS, degree, nationality, and funding preferences deterministically—and links straight to the official announcement.
               </p>
             </Reveal>
@@ -620,7 +620,7 @@ export function Home() {
               <p className="mt-2 text-lg font-bold text-white">
                 Transparent Eligibility
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-indigo-100/80">
+              <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/80">
                 Chevening requirements and StudyQA criteria are shown directly on each card so nothing is buried.
               </p>
             </div>
@@ -635,7 +635,7 @@ export function Home() {
               <p className="mt-2 text-lg font-bold text-white">
                 Tailored to Your Budget
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-indigo-100/80">
+              <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/80">
                 Select Full, Partial, or Tuition-Only preferences in your profile to rank and filter scholarships automatically.
               </p>
             </div>
@@ -702,7 +702,7 @@ export function Home() {
               </div>
               <Link
                 to="/scholarships"
-                className="text-sm font-semibold text-indigo-600 hover:text-indigo-800"
+                className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
               >
                 View all {stats.total} scholarships &rarr;
               </Link>
@@ -711,7 +711,7 @@ export function Home() {
             <div className="grid gap-6 md:grid-cols-3">
               {featured.map((item, idx) => (
                 <Reveal key={item.id} delay={idx * 110}>
-                  <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-200 hover:shadow-lg">
+                  <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-200 hover:shadow-lg">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <DeadlineChip deadline={item.deadline} />
@@ -726,7 +726,7 @@ export function Home() {
                       <h3 className="mt-3 text-base font-semibold text-slate-900">
                         <Link
                           to={`/scholarships/${item.id}`}
-                          className="transition-colors hover:text-indigo-600"
+                          className="transition-colors hover:text-emerald-700"
                         >
                           {item.title}
                         </Link>
@@ -744,7 +744,7 @@ export function Home() {
                     <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
                       <Link
                         to={`/scholarships/${item.id}`}
-                        className="font-semibold text-indigo-600 hover:text-indigo-800"
+                        className="font-semibold text-emerald-700 hover:text-emerald-900"
                       >
                         Inspect criteria &rarr;
                       </Link>
@@ -794,7 +794,7 @@ export function Home() {
         <Reveal className="mt-16">
           <div
             ref={ctaSectionRef}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-teal-700 px-6 py-12 text-center text-white shadow-xl sm:px-12"
+            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-700 px-6 py-12 text-center text-white shadow-xl sm:px-12"
           >
             <div
               ref={ctaRingARef}
@@ -810,21 +810,21 @@ export function Home() {
             <h2 className="relative text-2xl font-bold sm:text-3xl">
               Ready to check which scholarships match your profile?
             </h2>
-            <p className="relative mx-auto mt-2 max-w-xl text-sm text-indigo-100 sm:text-base">
+            <p className="relative mx-auto mt-2 max-w-xl text-sm text-emerald-100 sm:text-base">
               Create your profile in under a minute and get an honest criteria breakdown across every synced scholarship.
             </p>
             <div className="relative mt-6 flex flex-wrap items-center justify-center gap-3">
               {isAuthenticated ? (
                 <Link
                   to="/matches"
-                  className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-base font-semibold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
+                  className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-base font-semibold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50"
                 >
                   Open My Matches
                 </Link>
               ) : (
                 <Link
                   to="/register"
-                  className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-base font-semibold text-indigo-700 shadow-sm transition-colors hover:bg-indigo-50"
+                  className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-base font-semibold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50"
                 >
                   Create Student Account
                 </Link>

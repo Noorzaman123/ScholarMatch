@@ -19,7 +19,7 @@ function getUrgencyBorder(daysLeft) {
   if (daysLeft === null) return 'border-l-slate-300';
   if (daysLeft < 0) return 'border-l-rose-500';
   if (daysLeft <= 7) return 'border-l-amber-500';
-  if (daysLeft <= 30) return 'border-l-indigo-500';
+  if (daysLeft <= 30) return 'border-l-teal-500';
   return 'border-l-emerald-500';
 }
 
@@ -174,7 +174,7 @@ export function Deadlines() {
                     <h3 className="mt-1.5 text-base font-semibold text-slate-900">
                       <Link
                         to={`/scholarships/${scholarship.id}`}
-                        className="hover:text-indigo-600"
+                        className="hover:text-emerald-700"
                       >
                         {scholarship.title}
                       </Link>
@@ -233,7 +233,7 @@ export function Deadlines() {
                             <div className="min-w-0 flex-1">
                               <Link
                                 to={`/scholarships/${scholarship.id}`}
-                                className="block truncate text-sm font-medium text-slate-900 hover:text-indigo-600"
+                                className="block truncate text-sm font-medium text-slate-900 hover:text-emerald-700"
                               >
                                 {scholarship.title}
                               </Link>

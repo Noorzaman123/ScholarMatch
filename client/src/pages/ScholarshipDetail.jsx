@@ -173,7 +173,7 @@ export function ScholarshipDetail() {
       <div className="mb-4">
         <Link
           to="/scholarships"
-          className="text-sm font-medium text-indigo-600 hover:text-indigo-500"
+          className="text-sm font-medium text-emerald-700 hover:text-emerald-600"
         >
           &larr; Back to Scholarships
         </Link>
@@ -244,7 +244,7 @@ export function ScholarshipDetail() {
             Manage status and notes in your{' '}
             <Link
               to="/applications"
-              className="font-medium text-indigo-600 hover:text-indigo-500"
+              className="font-medium text-emerald-700 hover:text-emerald-600"
             >
               Application Tracker &rarr;
             </Link>
@@ -384,7 +384,7 @@ export function ScholarshipDetail() {
                 href={scholarship.attributionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-medium text-indigo-600 hover:text-indigo-500"
+                className="text-xs font-medium text-emerald-700 hover:text-emerald-600"
               >
                 View source on StudyQA &nearr;
               </a>

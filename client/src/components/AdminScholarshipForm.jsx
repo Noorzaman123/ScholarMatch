@@ -286,7 +286,7 @@ export function AdminScholarshipForm({
               rows={3}
               value={form.summary}
               onChange={(e) => setField('summary', e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
             />
           </div>
           <div>
@@ -297,7 +297,7 @@ export function AdminScholarshipForm({
               rows={3}
               value={form.eligibilityText}
               onChange={(e) => setField('eligibilityText', e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
             />
           </div>
         </div>
