@@ -4,7 +4,6 @@ import {
   FIELDS_OF_STUDY,
   FUNDING_TYPES,
   NATIONALITIES,
-  SCHOLARSHIP_STATUSES,
   TARGET_COUNTRIES,
 } from '@shared/constants';
 import {
@@ -21,7 +20,8 @@ import {
 const FUNDING_OPTIONS = FUNDING_TYPES.filter((f) => f.value !== 'any');
 const FIELD_OPTIONS = ['any', ...FIELDS_OF_STUDY];
 const NATIONALITY_OPTIONS = ['all', ...NATIONALITIES];
-const STATUS_OPTIONS = SCHOLARSHIP_STATUSES.map((s) => ({
+const API_STATUSES = ['active', 'unverified', 'expired'];
+const STATUS_OPTIONS = API_STATUSES.map((s) => ({
   value: s,
   label: s.charAt(0).toUpperCase() + s.slice(1),
 }));
@@ -48,7 +48,7 @@ function toFormState(scholarship) {
       nationalities: [],
       sourceUrl: '',
       lastVerified: new Date().toISOString().slice(0, 10),
-      status: 'open',
+      status: 'active',
     };
   }
 
@@ -73,7 +73,7 @@ function toFormState(scholarship) {
     nationalities: Array.isArray(c.nationalities) ? c.nationalities : [],
     sourceUrl: scholarship.sourceUrl || '',
     lastVerified: scholarship.lastVerified || '',
-    status: scholarship.status || 'open',
+    status: API_STATUSES.includes(scholarship.status) ? scholarship.status : 'unverified',
   };
 }
 
@@ -136,6 +136,9 @@ export function AdminScholarshipForm({
     if (!form.title.trim()) nextErrors.title = 'Title is required.';
     if (!form.provider.trim()) nextErrors.provider = 'Provider is required.';
     if (!form.country.trim()) nextErrors.country = 'Country is required.';
+    if (!form.sourceUrl.trim() || !/^https?:\/\//i.test(form.sourceUrl.trim())) {
+      nextErrors.sourceUrl = 'Valid official source URL (https://...) is required.';
+    }
     if (form.levels.length === 0) {
       nextErrors.levels = 'Select at least one degree level.';
     }
@@ -269,6 +272,8 @@ export function AdminScholarshipForm({
             placeholder="https://..."
             value={form.sourceUrl}
             onChange={(e) => setField('sourceUrl', e.target.value)}
+            error={errors.sourceUrl}
+            required
           />
         </div>
 

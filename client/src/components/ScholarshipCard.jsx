@@ -20,8 +20,11 @@ const ELIGIBILITY_META = {
 };
 
 const STATUS_BADGE = {
+  active: { label: 'Active', variant: 'success' },
   open: { label: 'Open', variant: 'success' },
+  unverified: { label: 'Unverified', variant: 'warning' },
   upcoming: { label: 'Upcoming', variant: 'warning' },
+  expired: { label: 'Expired', variant: 'danger' },
   closed: { label: 'Closed', variant: 'danger' },
 };
 
@@ -30,14 +33,16 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
     ? ELIGIBILITY_META[evaluation.eligibility] || ELIGIBILITY_META.unknown
     : null;
   const statusMeta =
-    STATUS_BADGE[scholarship.status] || { label: scholarship.status, variant: 'neutral' };
+    STATUS_BADGE[scholarship.status] || { label: scholarship.status || 'Unverified', variant: 'neutral' };
 
-  const levelsText = (scholarship.levels || [])
-    .map((lvl) => DEGREE_LABELS[lvl] || lvl)
-    .join(', ');
+  const levelsText =
+    Array.isArray(scholarship.levels) && scholarship.levels.length > 0
+      ? scholarship.levels.map((lvl) => DEGREE_LABELS[lvl] || lvl).join(', ')
+      : null;
 
-  const fundingText =
-    FUNDING_LABELS[scholarship.fundingType] || scholarship.fundingType;
+  const fundingText = scholarship.fundingType
+    ? FUNDING_LABELS[scholarship.fundingType] || scholarship.fundingType
+    : null;
 
   return (
     <Card className="flex flex-col gap-4">
@@ -67,20 +72,20 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
             </Link>
           </h2>
           <p className="text-sm text-slate-600">
-            {scholarship.provider} ·{' '}
+            {scholarship.provider || 'Not stated'} ·{' '}
             <span className="font-medium text-slate-800">
-              {scholarship.country}
+              {scholarship.country || 'Not stated'}
             </span>
           </p>
         </div>
 
         <div className="flex shrink-0 flex-col items-start gap-1 text-left sm:items-end sm:text-right">
           <span className="text-xs font-medium text-slate-500">
-            {levelsText || 'Degree unspecified'}
+            {levelsText || 'Degree: Not stated'}
           </span>
           <span className="text-xs text-slate-600">
-            {fundingText}
-            {scholarship.amount
+            {fundingText || 'Funding: Not stated'}
+            {scholarship.amount !== null && scholarship.amount !== undefined
               ? ` · ${scholarship.currency || ''} ${Number(scholarship.amount).toLocaleString()}`
               : ''}
           </span>
@@ -88,7 +93,7 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
       </div>
 
       <p className="text-sm leading-relaxed text-slate-700">
-        {scholarship.summary}
+        {scholarship.summary || 'Description not stated on source.'}
       </p>
 
       {evaluation && <CriteriaBreakdown evaluation={evaluation} />}
@@ -102,24 +107,45 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
       )}
 
       <div className="flex flex-col justify-between gap-3 border-t border-slate-100 pt-3 sm:flex-row sm:items-center">
-        <div className="text-xs text-slate-500">
-          {scholarship.deadline ? (
-            <span>
-              Deadline:{' '}
-              <span className="font-medium text-slate-700">
-                {scholarship.deadline}
+        <div className="space-y-0.5 text-xs text-slate-500">
+          <div>
+            {scholarship.deadline ? (
+              <span>
+                Deadline:{' '}
+                <span className="font-medium text-slate-700">
+                  {scholarship.deadline}
+                </span>
               </span>
+            ) : (
+              <span>{scholarship.deadlineNote || 'Deadline: Not stated'}</span>
+            )}
+            {' · '}
+            <span>
+              Verified: {scholarship.lastVerified || scholarship.lastFetchedAt || 'Not stated'}
             </span>
-          ) : (
-            <span>{scholarship.deadlineNote || 'Deadline varies by cycle.'}</span>
-          )}
+          </div>
+          <p className="text-[11px] text-amber-800">
+            Guide only, check the official site.
+          </p>
         </div>
 
-        <Link to={`/scholarships/${scholarship.id}`}>
-          <Button variant="outline" size="sm">
-            View details
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          {scholarship.attributionUrl && (
+            <a
+              href={scholarship.attributionUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-slate-500 hover:text-indigo-600"
+            >
+              StudyQA &nearr;
+            </a>
+          )}
+          <Link to={`/scholarships/${scholarship.id}`}>
+            <Button variant="outline" size="sm">
+              View details
+            </Button>
+          </Link>
+        </div>
       </div>
     </Card>
   );

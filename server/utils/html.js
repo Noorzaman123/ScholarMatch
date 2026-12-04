@@ -91,3 +91,11 @@ export function hashText(text) {
     .update(String(text || ''), 'utf8')
     .digest('hex');
 }
+
+/**
+ * Compute a source contentHash from ordered text parts and an extractorVersion.
+ */
+export function computeSourceContentHash(parts, extractorVersion) {
+  const payload = [String(extractorVersion ?? ''), ...parts.map((p) => String(p ?? ''))].join('\n');
+  return hashText(payload);
+}

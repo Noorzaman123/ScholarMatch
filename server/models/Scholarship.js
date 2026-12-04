@@ -18,6 +18,7 @@ const scholarshipSchema = new mongoose.Schema(
     source: { type: String, required: true, trim: true },
     externalId: { type: String, required: true, trim: true },
     sourceUrl: { type: String, required: true, trim: true },
+    attributionUrl: { type: String, default: null, trim: true },
     contentHash: { type: String, required: true, trim: true },
     lastFetchedAt: { type: Date, required: true },
     lastVerified: { type: Date, default: null },
@@ -37,6 +38,7 @@ const scholarshipSchema = new mongoose.Schema(
     fullyFunded: { type: Boolean, default: null },
     applicationsOpen: { type: Boolean, default: null },
     deadline: { type: Date, default: null },
+    deadlineNote: { type: String, default: null },
 
     // Eligibility (null = unknown, [] = explicitly no restriction)
     studyLevels: {

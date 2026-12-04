@@ -77,7 +77,7 @@ export function Register() {
             label="Full name"
             type="text"
             autoComplete="name"
-            placeholder="Amina Khan"
+            placeholder="Your full name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             error={errors.name}
@@ -87,7 +87,7 @@ export function Register() {
             label="Email address"
             type="email"
             autoComplete="email"
-            placeholder="amina@university.edu"
+            placeholder="you@university.edu"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             error={errors.email}

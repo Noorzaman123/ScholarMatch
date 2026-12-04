@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { USE_MOCK } from '../lib/mockStorage.js';
 import {
   Button,
   Card,
@@ -47,12 +46,6 @@ export function Login() {
     }
   };
 
-  const fillDemoAdmin = () => {
-    setEmail('admin@demo.com');
-    setPassword('admin123');
-    setError('');
-  };
-
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-12 sm:px-6">
       <Card>
@@ -92,22 +85,6 @@ export function Login() {
             Sign in
           </Button>
         </form>
-
-        {USE_MOCK && (
-          <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <p className="font-semibold text-slate-800">Mock Demo Admin</p>
-                <p className="mt-0.5">
-                  <code>admin@demo.com</code> / <code>admin123</code>
-                </p>
-              </div>
-              <Button variant="outline" size="sm" onClick={fillDemoAdmin}>
-                Fill Admin
-              </Button>
-            </div>
-          </div>
-        )}
 
         <p className="mt-5 text-center text-sm text-slate-600">
           Don&apos;t have an account?{' '}

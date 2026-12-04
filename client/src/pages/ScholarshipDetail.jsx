@@ -48,7 +48,7 @@ const APP_STATUS_LABELS = {
 };
 
 function formatListOrUnknown(list, mapper) {
-  if (list === null || list === undefined) return 'Not specified (unknown)';
+  if (list === null || list === undefined) return 'Not stated';
   if (!Array.isArray(list) || list.length === 0) return 'Any / Open';
   return list.map((item) => (mapper ? mapper(item) : item)).join(', ');
 }
@@ -63,6 +63,7 @@ export function ScholarshipDetail() {
   const [profile, setProfile] = useState(null);
   const [application, setApplication] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
   const [notFound, setNotFound] = useState(false);
   const [actionLoading, setActionLoading] = useState('');
 
@@ -70,6 +71,7 @@ export function ScholarshipDetail() {
     let active = true;
     setLoading(true);
     setNotFound(false);
+    setErrorMsg('');
 
     Promise.all([
       getScholarshipById(id),
@@ -82,8 +84,10 @@ export function ScholarshipDetail() {
         setProfile(loadedProfile);
         setApplication(apps.find((a) => a.scholarshipId === item.id) || null);
       })
-      .catch(() => {
-        if (active) setNotFound(true);
+      .catch((err) => {
+        if (!active) return;
+        setErrorMsg(err?.message || 'Scholarship not found.');
+        setNotFound(true);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -148,7 +152,7 @@ export function ScholarshipDetail() {
       <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
         <EmptyState
           title="Scholarship not found"
-          description="This scholarship record may have been removed or the URL is incorrect."
+          description={errorMsg || 'This scholarship record may have been removed or the URL is incorrect.'}
           action={
             <Link to="/scholarships">
               <Button>Browse Scholarships</Button>
@@ -181,9 +185,9 @@ export function ScholarshipDetail() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge
                 variant={
-                  scholarship.status === 'open'
+                  scholarship.status === 'active' || scholarship.status === 'open'
                     ? 'success'
-                    : scholarship.status === 'upcoming'
+                    : scholarship.status === 'unverified' || scholarship.status === 'upcoming'
                       ? 'warning'
                       : 'danger'
                 }
@@ -205,9 +209,9 @@ export function ScholarshipDetail() {
               {scholarship.title}
             </h1>
             <p className="text-sm text-slate-600">
-              {scholarship.provider} ·{' '}
+              {scholarship.provider || 'Not stated'} ·{' '}
               <span className="font-medium text-slate-800">
-                {scholarship.country}
+                {scholarship.country || 'Not stated'}
               </span>
             </p>
           </div>
@@ -251,16 +255,18 @@ export function ScholarshipDetail() {
           <div>
             <p className="text-xs font-medium text-slate-500">Degree Levels</p>
             <p className="mt-0.5 font-medium text-slate-900">
-              {(scholarship.levels || [])
-                .map((l) => DEGREE_LABELS[l] || l)
-                .join(', ') || 'Not specified'}
+              {Array.isArray(scholarship.levels) && scholarship.levels.length > 0
+                ? scholarship.levels.map((l) => DEGREE_LABELS[l] || l).join(', ')
+                : 'Not stated'}
             </p>
           </div>
           <div>
             <p className="text-xs font-medium text-slate-500">Funding</p>
             <p className="mt-0.5 font-medium text-slate-900">
-              {FUNDING_LABELS[scholarship.fundingType] || scholarship.fundingType}
-              {scholarship.amount
+              {scholarship.fundingType
+                ? FUNDING_LABELS[scholarship.fundingType] || scholarship.fundingType
+                : 'Not stated'}
+              {scholarship.amount !== null && scholarship.amount !== undefined
                 ? ` (${scholarship.currency || ''} ${Number(scholarship.amount).toLocaleString()})`
                 : ''}
             </p>
@@ -268,13 +274,13 @@ export function ScholarshipDetail() {
           <div>
             <p className="text-xs font-medium text-slate-500">Deadline</p>
             <p className="mt-0.5 font-medium text-slate-900">
-              {scholarship.deadline || 'Varies / Not fixed'}
+              {scholarship.deadline || 'Not stated'}
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium text-slate-500">Last Verified</p>
+            <p className="text-xs font-medium text-slate-500">Last Verified / Fetched</p>
             <p className="mt-0.5 font-medium text-slate-900">
-              {scholarship.lastVerified || 'Not recorded'}
+              {scholarship.lastVerified || scholarship.lastFetchedAt || 'Not stated'}
             </p>
           </div>
         </div>
@@ -283,17 +289,26 @@ export function ScholarshipDetail() {
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Overview</h2>
             <p className="mt-1 text-sm leading-relaxed text-slate-700">
-              {scholarship.summary}
+              {scholarship.summary || 'Not stated'}
             </p>
           </div>
 
           <div>
             <h2 className="text-sm font-semibold text-slate-900">
-              Eligibility Summary
+              Eligibility &amp; Requirements
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-slate-700">
-              {scholarship.eligibilityText}
-            </p>
+            {Array.isArray(scholarship.otherRequirements) &&
+            scholarship.otherRequirements.length > 0 ? (
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+                {scholarship.otherRequirements.map((req, idx) => (
+                  <li key={idx}>{req}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                {scholarship.eligibilityText || 'Not stated'}
+              </p>
+            )}
             {scholarship.deadlineNote && (
               <p className="mt-2 text-xs text-slate-500">
                 Deadline note: {scholarship.deadlineNote}
@@ -309,13 +324,13 @@ export function ScholarshipDetail() {
               <div>
                 <dt className="font-medium text-slate-500">Minimum GPA</dt>
                 <dd className="mt-0.5 font-semibold text-slate-800">
-                  {criteria.minGpa ?? 'Not specified (unknown)'}
+                  {criteria.minGpa ?? 'Not stated'}
                 </dd>
               </div>
               <div>
                 <dt className="font-medium text-slate-500">Minimum IELTS</dt>
                 <dd className="mt-0.5 font-semibold text-slate-800">
-                  {criteria.minIelts ?? 'Not specified (unknown)'}
+                  {criteria.minIelts ?? 'Not stated'}
                 </dd>
               </div>
               <div>
@@ -338,7 +353,9 @@ export function ScholarshipDetail() {
                   Eligible Nationalities
                 </dt>
                 <dd className="mt-0.5 font-semibold text-slate-800">
-                  {formatListOrUnknown(criteria.nationalities)}
+                  {Array.isArray(criteria.nationalities) && criteria.nationalities.length > 15
+                    ? `${criteria.nationalities.length} eligible countries/territories (${criteria.nationalities.slice(0, 8).join(', ')}...)`
+                    : formatListOrUnknown(criteria.nationalities)}
                 </dd>
               </div>
             </dl>
@@ -346,21 +363,33 @@ export function ScholarshipDetail() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          {scholarship.sourceUrl ? (
-            <a
-              href={scholarship.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Button variant="outline" size="sm">
-                Visit official site &nearr;
-              </Button>
-            </a>
-          ) : (
-            <span className="text-xs text-slate-400">
-              Official link unavailable
-            </span>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {scholarship.sourceUrl ? (
+              <a
+                href={scholarship.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="outline" size="sm">
+                  Visit official site &nearr;
+                </Button>
+              </a>
+            ) : (
+              <span className="text-xs text-slate-400">
+                Official link unavailable
+              </span>
+            )}
+            {scholarship.attributionUrl && (
+              <a
+                href={scholarship.attributionUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-medium text-indigo-600 hover:text-indigo-500"
+              >
+                View source on StudyQA &nearr;
+              </a>
+            )}
+          </div>
 
           <p className="text-xs text-amber-800">
             Guide only, check the official site for final requirements.

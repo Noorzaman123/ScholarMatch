@@ -17,6 +17,10 @@ import {
 } from '../components/ui/index.js';
 
 const STATUS_BADGE = {
+  active: 'success',
+  unverified: 'warning',
+  expired: 'danger',
+  removed: 'danger',
   open: 'success',
   upcoming: 'warning',
   closed: 'danger',
@@ -104,7 +108,7 @@ export function Admin() {
             Admin Scholarship Manager
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Add, edit, or delete scholarship records and eligibility criteria (persisted in mock localStorage).
+            Add, edit, or delete scholarship records and eligibility criteria stored in MongoDB.
           </p>
         </div>
 
@@ -162,14 +166,14 @@ export function Admin() {
                       >
                         {item.title}
                       </Link>
-                      <p className="text-xs text-slate-500">{item.provider}</p>
+                      <p className="text-xs text-slate-500">{item.provider || 'Not stated'}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{item.country}</td>
+                    <td className="px-4 py-3 text-slate-700">{item.country || 'Not stated'}</td>
                     <td className="px-4 py-3 text-xs text-slate-600">
-                      {(item.levels || []).join(', ')}
+                      {item.levels?.length ? item.levels.join(', ') : 'Not stated'}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600">
-                      {item.deadline || 'null'}
+                      {item.deadline || 'Not stated'}
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={STATUS_BADGE[item.status] || 'neutral'}>

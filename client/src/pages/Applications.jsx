@@ -89,7 +89,7 @@ function ApplicationRow({ application, scholarship, onUpdate, onRemove }) {
           </h3>
           {scholarship && (
             <p className="text-xs text-slate-500">
-              {scholarship.provider} · {scholarship.country}
+              {scholarship.provider || 'Not stated'} · {scholarship.country || 'Not stated'}
               {scholarship.deadline ? ` · Deadline: ${scholarship.deadline}` : ''}
             </p>
           )}

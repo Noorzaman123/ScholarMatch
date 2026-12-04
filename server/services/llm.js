@@ -2,8 +2,10 @@ export const SYSTEM_PROMPT_JSON =
   'Return JSON only. Use null when the text does not state a value. Never guess.';
 
 export const DEFAULT_MAX_TEXT_CHARS = 12000;
+export const DEFAULT_TRUNCATION_WAIT_MS = 60000;
 const DEFAULT_RETRY_DELAY_MS = 1500;
-const MAX_RETRY_AFTER_MS = 60000;
+const MAX_RETRY_AFTER_MS = 120000;
+const VALID_REASONING_EFFORTS = new Set(['low', 'medium', 'high']);
 
 function defaultSleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -11,13 +13,25 @@ function defaultSleep(ms) {
 
 /**
  * Read OpenAI-compatible LLM configuration purely from environment variables.
- * Never hardcodes a provider.
+ * Never hardcodes a provider. Optional reasoningEffort / maxTokens are null when unset.
  */
 export function getLlmConfig(env = process.env) {
+  const rawEffort = String(env.LLM_REASONING_EFFORT || '').trim().toLowerCase();
+  const reasoningEffort = VALID_REASONING_EFFORTS.has(rawEffort) ? rawEffort : null;
+
+  const rawMaxTokens = String(env.LLM_MAX_TOKENS || '').trim();
+  const parsedMaxTokens = rawMaxTokens ? Number(rawMaxTokens) : NaN;
+  const maxTokens =
+    Number.isFinite(parsedMaxTokens) && parsedMaxTokens > 0
+      ? Math.floor(parsedMaxTokens)
+      : null;
+
   return {
     baseURL: String(env.LLM_BASE_URL || '').trim().replace(/\/+$/, ''),
     model: String(env.LLM_MODEL || '').trim(),
     apiKey: String(env.LLM_API_KEY || '').trim(),
+    reasoningEffort,
+    maxTokens,
   };
 }
 
@@ -89,10 +103,31 @@ function validateWithSchema(rawContent, schema) {
   return { ok: true, data: result.data };
 }
 
+function logLlmCall(logger, { model, usage, finishReason, waitMs }) {
+  if (!logger || typeof logger.log !== 'function') return;
+  const promptTokens = usage?.prompt_tokens ?? null;
+  const completionTokens = usage?.completion_tokens ?? null;
+  const reasoningTokens = usage?.completion_tokens_details?.reasoning_tokens ?? null;
+
+  const parts = [
+    `model=${model}`,
+    `prompt_tokens=${promptTokens}`,
+    `completion_tokens=${completionTokens}`,
+  ];
+  if (reasoningTokens !== null) {
+    parts.push(`reasoning_tokens=${reasoningTokens}`);
+  }
+  parts.push(`finish_reason=${finishReason}`);
+  parts.push(`wait_ms=${waitMs}`);
+
+  logger.log(`[llm] ${parts.join(' ')}`);
+}
+
 /**
  * Call an OpenAI-compatible /chat/completions endpoint using fetch.
- * Handles HTTP 429 by waiting for Retry-After (if present) and retrying once.
- * Never throws: returns { content, model, usage } or { error, status }.
+ * Handles HTTP 429 by waiting for Retry-After (if present) and retrying up to maxAttempts.
+ * Sends reasoning_effort / max_tokens ONLY when set.
+ * Never throws: returns { content, model, usage, finishReason, retryAfterMs, attempts } or { error, status, attempts }.
  */
 export async function callLLM(messages, options = {}) {
   const {
@@ -101,6 +136,9 @@ export async function callLLM(messages, options = {}) {
     fetchImpl = globalThis.fetch,
     sleepImpl = defaultSleep,
     retryDelayMs = DEFAULT_RETRY_DELAY_MS,
+    maxAttempts = 2,
+    preWaitMs = 0,
+    logger = console,
     responseFormat = null,
   } = options;
 
@@ -109,6 +147,7 @@ export async function callLLM(messages, options = {}) {
     return {
       error: 'LLM configuration missing (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY required).',
       status: null,
+      attempts: 0,
     };
   }
 
@@ -116,6 +155,7 @@ export async function callLLM(messages, options = {}) {
     return {
       error: 'No fetch implementation available for LLM call.',
       status: null,
+      attempts: 0,
     };
   }
 
@@ -125,10 +165,17 @@ export async function callLLM(messages, options = {}) {
     model: config.model,
     messages,
     temperature: safeTemp,
+    ...(config.maxTokens !== null ? { max_tokens: config.maxTokens } : {}),
+    ...(config.reasoningEffort !== null ? { reasoning_effort: config.reasoningEffort } : {}),
     ...(responseFormat ? { response_format: responseFormat } : {}),
   };
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  let totalWaitMs = preWaitMs;
+  let attemptsUsed = 0;
+
+  while (attemptsUsed < maxAttempts) {
+    attemptsUsed += 1;
+
     let response;
     try {
       response = await fetchImpl(endpoint, {
@@ -143,18 +190,21 @@ export async function callLLM(messages, options = {}) {
       return {
         error: `LLM network error: ${err.message}`,
         status: null,
+        attempts: attemptsUsed,
       };
     }
 
     if (response.status === 429) {
-      if (attempt === 0) {
-        const waitMs = parseRetryAfterMs(response.headers, retryDelayMs);
+      const waitMs = parseRetryAfterMs(response.headers, retryDelayMs);
+      if (attemptsUsed < maxAttempts) {
         await sleepImpl(waitMs);
+        totalWaitMs += waitMs;
         continue;
       }
       return {
         error: 'Rate limited (HTTP 429) after retry.',
         status: 429,
+        attempts: attemptsUsed,
       };
     }
 
@@ -171,6 +221,7 @@ export async function callLLM(messages, options = {}) {
       return {
         error: errorMessage,
         status: response.status,
+        attempts: attemptsUsed,
       };
     }
 
@@ -181,46 +232,72 @@ export async function callLLM(messages, options = {}) {
       return {
         error: `Failed to parse LLM HTTP response JSON: ${err.message}`,
         status: response.status,
+        attempts: attemptsUsed,
       };
     }
 
-    const content = data?.choices?.[0]?.message?.content;
+    const choice = data?.choices?.[0];
+    const content = choice?.message?.content;
+    const finishReason = choice?.finish_reason ?? null;
+    const modelUsed = data?.model || config.model;
+    const usage = data?.usage || null;
+    const retryAfterHeaderMs = parseRetryAfterMs(response.headers, 0);
+
+    logLlmCall(logger, {
+      model: modelUsed,
+      usage,
+      finishReason,
+      waitMs: totalWaitMs,
+    });
+
     if (typeof content !== 'string') {
       return {
         error: 'LLM response did not contain message content.',
         status: response.status,
+        attempts: attemptsUsed,
       };
     }
 
     return {
       content,
-      model: data?.model || config.model,
-      usage: data?.usage || null,
+      model: modelUsed,
+      usage,
+      finishReason,
+      retryAfterMs: retryAfterHeaderMs,
+      attempts: attemptsUsed,
     };
   }
 
   return {
     error: 'LLM request failed.',
     status: null,
+    attempts: attemptsUsed,
   };
 }
 
 /**
- * Ask the LLM for JSON matching a zod schema, retrying ONCE on invalid JSON/schema.
- * Skips calling the model if contentHash matches previousHash.
- * Trims long page text before sending.
- *
- * Returns { data } (or { data: null, skipped: true } when unchanged) or { error, status? }.
+ * Ask the LLM for JSON matching a zod schema.
+ * - Skips calling the model if contentHash matches previousHash.
+ * - Trims long page text before sending.
+ * - If finish_reason === "length", waits >= 60s (or Retry-After if larger) before retrying ONCE;
+ *   returns { error: "Output truncated (finish_reason length)" } if still truncated.
+ * - If JSON/schema validation fails (and not truncated), retries ONCE immediately.
+ * - Never allows more than 2 total HTTP attempts per record.
  */
 export async function callLlmJson({
   text = '',
   prompt = '',
   schema,
+  postValidate = null,
   contentHash = null,
   previousHash = null,
   maxChars = DEFAULT_MAX_TEXT_CHARS,
   temperature = 0,
   systemPrompt = SYSTEM_PROMPT_JSON,
+  truncationWaitMs = DEFAULT_TRUNCATION_WAIT_MS,
+  validationRetryWaitMs = 0,
+  initialWaitMs = 0,
+  sleepImpl = defaultSleep,
   ...llmOptions
 } = {}) {
   if (contentHash && previousHash && contentHash === previousHash) {
@@ -245,38 +322,120 @@ export async function callLlmJson({
     { role: 'user', content: userContent },
   ];
 
+  const MAX_TOTAL_ATTEMPTS = 2;
+  let attemptsUsed = 0;
+
+  async function validateAttempt(rawContent, attemptNum) {
+    const check = validateWithSchema(rawContent, schema);
+    if (!check.ok) {
+      return {
+        ok: false,
+        error: check.error,
+        retryFeedback: `Your previous response was invalid (${check.error}). Return JSON only matching the requested structure. Use null when the text does not state a value. Never guess.`,
+      };
+    }
+    if (typeof postValidate === 'function') {
+      return await postValidate(check.data, attemptNum);
+    }
+    return { ok: true, data: check.data };
+  }
+
   // Attempt 1
-  const firstRes = await callLLM(messages, { temperature, ...llmOptions });
+  const firstRes = await callLLM(messages, {
+    temperature,
+    maxAttempts: MAX_TOTAL_ATTEMPTS,
+    preWaitMs: initialWaitMs,
+    sleepImpl,
+    ...llmOptions,
+  });
+  attemptsUsed += firstRes.attempts ?? 1;
+
   if (firstRes.error) {
     return { error: firstRes.error, status: firstRes.status ?? null };
   }
 
-  const firstCheck = validateWithSchema(firstRes.content, schema);
-  if (firstCheck.ok) {
-    return { data: firstCheck.data };
+  // Path A: truncated output (finish_reason === "length")
+  if (firstRes.finishReason === 'length') {
+    if (attemptsUsed >= MAX_TOTAL_ATTEMPTS) {
+      return { error: 'Output truncated (finish_reason length)' };
+    }
+
+    const waitMs = Math.max(truncationWaitMs, firstRes.retryAfterMs || 0);
+    await sleepImpl(waitMs);
+
+    const secondRes = await callLLM(messages, {
+      temperature,
+      maxAttempts: MAX_TOTAL_ATTEMPTS - attemptsUsed,
+      preWaitMs: waitMs,
+      sleepImpl,
+      ...llmOptions,
+    });
+    if (secondRes.error) {
+      return { error: secondRes.error, status: secondRes.status ?? null };
+    }
+    if (secondRes.finishReason === 'length') {
+      return { error: 'Output truncated (finish_reason length)' };
+    }
+
+    const secondCheck = await validateAttempt(secondRes.content, 2);
+    if (secondCheck.ok) {
+      return { data: secondCheck.data, meta: secondCheck.meta };
+    }
+    return {
+      error: secondCheck.finalError || `LLM JSON validation failed after retry: ${secondCheck.error}`,
+      meta: secondCheck.meta,
+    };
   }
 
-  // Retry ONCE on JSON/schema failure
+  // Path B: validate JSON + postValidate, retrying ONCE on failure
+  const firstCheck = await validateAttempt(firstRes.content, 1);
+  if (firstCheck.ok) {
+    return { data: firstCheck.data, meta: firstCheck.meta };
+  }
+
+  if (attemptsUsed >= MAX_TOTAL_ATTEMPTS) {
+    return {
+      error: firstCheck.finalError || `LLM JSON validation failed: ${firstCheck.error}`,
+      meta: firstCheck.meta,
+    };
+  }
+
+  if (validationRetryWaitMs > 0) {
+    await sleepImpl(validationRetryWaitMs);
+  }
+
   const retryMessages = [
     ...messages,
     { role: 'assistant', content: firstRes.content },
     {
       role: 'user',
-      content: `Your previous response was invalid (${firstCheck.error}). Return JSON only matching the requested structure. Use null when the text does not state a value. Never guess.`,
+      content:
+        firstCheck.retryFeedback ||
+        `Your previous response was invalid (${firstCheck.error}). Return JSON only matching the requested structure. Use null when the text does not state a value. Never guess.`,
     },
   ];
 
-  const secondRes = await callLLM(retryMessages, { temperature, ...llmOptions });
+  const secondRes = await callLLM(retryMessages, {
+    temperature,
+    maxAttempts: MAX_TOTAL_ATTEMPTS - attemptsUsed,
+    preWaitMs: validationRetryWaitMs,
+    sleepImpl,
+    ...llmOptions,
+  });
   if (secondRes.error) {
     return { error: secondRes.error, status: secondRes.status ?? null };
   }
+  if (secondRes.finishReason === 'length') {
+    return { error: 'Output truncated (finish_reason length)' };
+  }
 
-  const secondCheck = validateWithSchema(secondRes.content, schema);
+  const secondCheck = await validateAttempt(secondRes.content, 2);
   if (secondCheck.ok) {
-    return { data: secondCheck.data };
+    return { data: secondCheck.data, meta: secondCheck.meta };
   }
 
   return {
-    error: `LLM JSON validation failed after retry: ${secondCheck.error}`,
+    error: secondCheck.finalError || `LLM JSON validation failed after retry: ${secondCheck.error}`,
+    meta: secondCheck.meta,
   };
 }

@@ -34,6 +34,7 @@ export function Scholarships() {
   const [scholarships, setScholarships] = useState([]);
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const [search, setSearch] = useState('');
   const [country, setCountry] = useState('');
@@ -46,6 +47,7 @@ export function Scholarships() {
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
 
     const requests = [
       listScholarships(),
@@ -59,7 +61,11 @@ export function Scholarships() {
         setProfile(loadedProfile);
       })
       .catch((err) => {
-        if (active) toast.error(err.message || 'Failed to load scholarships.');
+        if (active) {
+          const msg = err.message || 'Failed to load scholarships.';
+          setError(msg);
+          toast.error(msg);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -109,7 +115,7 @@ export function Scholarships() {
       if (country && item.country !== country) return false;
       if (level && !(item.levels || []).includes(level)) return false;
       if (fundingType && item.fundingType !== fundingType) return false;
-      if (openOnly && item.status !== 'open') return false;
+      if (openOnly && item.status !== 'active' && item.status !== 'open') return false;
 
       return true;
     });
@@ -269,11 +275,26 @@ export function Scholarships() {
         <div className="mt-12 flex justify-center">
           <Spinner size="lg" label="Loading scholarships..." />
         </div>
+      ) : error ? (
+        <div className="mt-8">
+          <EmptyState
+            title="Could not load scholarships"
+            description={error}
+          />
+        </div>
       ) : pageItems.length === 0 ? (
         <div className="mt-8">
           <EmptyState
-            title="No matching scholarships"
-            description="Try adjusting your search keywords or clearing one or more filters."
+            title={
+              scholarships.length === 0
+                ? 'No scholarships found yet'
+                : 'No matching scholarships'
+            }
+            description={
+              scholarships.length === 0
+                ? 'Run the backend sync to load real scholarships into the database.'
+                : 'Try adjusting your search keywords or clearing one or more filters.'
+            }
             action={
               hasFilters ? (
                 <Button variant="outline" onClick={resetFilters}>
