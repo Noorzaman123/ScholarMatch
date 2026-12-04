@@ -11,7 +11,6 @@ import { validateProfile } from '@shared/validation';
 import { getProfile, updateProfile } from '../api/profile.js';
 import { useToast } from '../context/ToastContext.jsx';
 import {
-  Badge,
   Button,
   Card,
   CardDescription,
@@ -121,14 +120,11 @@ export function Profile() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Student Profile</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Provide accurate academic and background details for rule-based scholarship matching.
-          </p>
-        </div>
-        <Badge variant="success">Synced with your account</Badge>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-slate-900">Student Profile</h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Provide accurate academic and background details for rule-based scholarship matching.
+        </p>
       </div>
 
       <Card>
