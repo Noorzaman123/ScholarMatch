@@ -8,7 +8,6 @@ export async function explainMatch({ scholarship, evaluation, profile }) {
   });
   return {
     explanation: data.explanation,
-    isMock: false,
     cached: Boolean(data.cached),
     disclaimer:
       data.disclaimer || 'Guide only, check the official site before applying.',

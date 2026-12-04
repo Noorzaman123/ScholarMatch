@@ -79,7 +79,7 @@ export function Home() {
       </section>
 
       <section className="mt-12 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-center text-sm text-amber-900">
-        Eligibility summaries and sample scholarship records are a{' '}
+        Eligibility summaries and scholarship records are a{' '}
         <span className="font-semibold">guide only, check the official site</span>{' '}
         before submitting any application.
       </section>

@@ -172,7 +172,7 @@ export function Matches() {
       </div>
 
       <p className="mt-8 text-center text-xs text-slate-500">
-        Eligibility results and sample dates are a{' '}
+        Eligibility results and listed deadlines are a{' '}
         <span className="font-medium text-slate-700">
           guide only, check the official site
         </span>{' '}

@@ -128,7 +128,7 @@ export function Profile() {
             Provide accurate academic and background details for rule-based scholarship matching.
           </p>
         </div>
-        <Badge variant="primary">Saved locally in mock mode</Badge>
+        <Badge variant="success">Synced with your account</Badge>
       </div>
 
       <Card>

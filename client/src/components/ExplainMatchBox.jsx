@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { explainMatch } from '../api/ai.js';
-import { Badge, Button } from './ui/index.js';
+import { Button } from './ui/index.js';
 
 export function ExplainMatchBox({ scholarship, evaluation, profile }) {
   const [result, setResult] = useState(null);
@@ -52,9 +52,6 @@ export function ExplainMatchBox({ scholarship, evaluation, profile }) {
             <span className="text-xs font-semibold text-indigo-900">
               Plain-language match summary
             </span>
-            {result.isMock && (
-              <Badge variant="warning">Mock explanation</Badge>
-            )}
           </div>
 
           <div className="space-y-2 whitespace-pre-line text-xs leading-relaxed text-slate-700">
