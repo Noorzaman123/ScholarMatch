@@ -85,7 +85,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
-          to={isAuthenticated ? '/dashboard' : '/'}
+          to="/"
           onClick={closeMenu}
           className="flex shrink-0 items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900"
         >
