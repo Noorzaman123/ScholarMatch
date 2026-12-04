@@ -5,7 +5,7 @@ import { listScholarships } from '../api/scholarships.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { DeadlineChip } from '../components/DeadlineChip.jsx';
 import { Badge, Card } from '../components/ui/index.js';
-import heroGraduateImg from '../assets/hero-scholar.png';
+import heroGraduateImg from '../assets/hero-graduate.jpg';
 
 const DEGREE_LABELS = Object.fromEntries(
   DEGREE_LEVELS.map((d) => [d.value, d.label])
@@ -409,23 +409,38 @@ export function Home() {
             )}
           </div>
 
-          {/* Hero Parallax Graduate Graphic Stage (transparent cutout showing backdrop) */}
-          <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none lg:self-end lg:-mb-16">
+          {/* Hero Parallax Real Graduate Portrait Stage */}
+          <div className="relative mx-auto w-full max-w-md lg:col-span-6 lg:max-w-md">
+            {/* Decorative subtle SVG globe motif peeking behind photo */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 240 240"
+              fill="none"
+              className="pointer-events-none absolute -top-10 -right-10 -z-10 h-60 w-60 text-emerald-200/75"
+            >
+              <circle cx="120" cy="120" r="108" stroke="currentColor" strokeWidth="1.5" strokeDasharray="6 6" />
+              <circle cx="120" cy="120" r="76" stroke="currentColor" strokeWidth="1.2" />
+              <ellipse cx="120" cy="120" rx="44" ry="108" stroke="currentColor" strokeWidth="1.2" />
+              <line x1="12" y1="120" x2="228" y2="120" stroke="currentColor" strokeWidth="1.2" />
+              <line x1="28" y1="72" x2="212" y2="72" stroke="currentColor" strokeWidth="1" />
+              <line x1="28" y1="168" x2="212" y2="168" stroke="currentColor" strokeWidth="1" />
+            </svg>
+
             <div
               ref={heroCardRef}
-              className="relative flex items-center justify-center will-change-transform"
+              className="relative overflow-hidden rounded-3xl bg-white p-2 shadow-2xl shadow-emerald-950/15 ring-1 ring-emerald-100 will-change-transform"
             >
               <img
                 src={heroGraduateImg}
-                alt="Illustration of a smiling university graduate in graduation cap and gown holding a rolled degree certificate"
-                className="animate-float-slow aspect-[4/3] w-full object-contain drop-shadow-[0_18px_32px_rgba(6,78,59,0.14)]"
+                alt="University graduate in cap and gown smiling outdoors"
+                className="aspect-[4/4.3] w-full rounded-2xl object-cover object-top"
               />
             </div>
 
             {/* Top-left floating chip */}
             <div
               ref={heroChipTopRef}
-              className="absolute top-3 left-2 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute top-6 -left-4 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -440,7 +455,7 @@ export function Home() {
             {/* Bottom-right floating chip */}
             <div
               ref={heroChipBottomRef}
-              className="absolute bottom-14 right-3 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-4 py-2 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute bottom-6 -right-4 z-20 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-4 py-2 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
             >
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-700" />
               <span className="text-xs font-semibold text-slate-900">
