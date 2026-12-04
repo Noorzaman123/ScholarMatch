@@ -145,6 +145,11 @@ export function Home() {
   const heroChipTopRef = useRef(null);
   const heroChipBottomRef = useRef(null);
 
+  const statsSectionRef = useRef(null);
+  const statCard0Ref = useRef(null);
+  const statCard1Ref = useRef(null);
+  const statCard2Ref = useRef(null);
+
   const showcaseSectionRef = useRef(null);
   const showcaseRingARef = useRef(null);
   const showcaseRingBRef = useRef(null);
@@ -218,6 +223,20 @@ export function Home() {
         heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.08}px, ${drift * -0.38}px, 0)`;
       }
 
+      // Separate floating catalog metric cards
+      if (statsSectionRef.current) {
+        const p = getViewportProgress(statsSectionRef.current);
+        if (statCard0Ref.current) {
+          statCard0Ref.current.style.transform = `translate3d(0, ${p * -28}px, 0)`;
+        }
+        if (statCard1Ref.current) {
+          statCard1Ref.current.style.transform = `translate3d(0, ${p * -6}px, 0)`;
+        }
+        if (statCard2Ref.current) {
+          statCard2Ref.current.style.transform = `translate3d(0, ${p * 24}px, 0)`;
+        }
+      }
+
       // Dark parallax showcase band
       if (showcaseSectionRef.current) {
         const p = getViewportProgress(showcaseSectionRef.current);
@@ -275,7 +294,7 @@ export function Home() {
       window.removeEventListener('resize', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [loading]);
 
   const stats = useMemo(() => {
     const countries = new Set(scholarships.map((s) => s.country).filter(Boolean));
@@ -461,7 +480,7 @@ export function Home() {
               <img
                 src={heroGraduateImg}
                 alt="Illustration of a smiling university graduate in graduation cap and gown holding a rolled degree certificate"
-                className="animate-float-slow aspect-[4/3] w-full object-contain [mask-image:radial-gradient(ellipse_80%_82%_at_50%_50%,black_62%,transparent_97%)] [-webkit-mask-image:radial-gradient(ellipse_80%_82%_at_50%_50%,black_62%,transparent_97%)]"
+                className="animate-float-slow aspect-[4/3] w-full object-contain [mask-image:radial-gradient(ellipse_74%_76%_at_50%_46%,black_52%,transparent_91%)] [-webkit-mask-image:radial-gradient(ellipse_74%_76%_at_50%_46%,black_52%,transparent_91%)]"
               />
             </div>
 
@@ -512,42 +531,57 @@ export function Home() {
         </div>
       </section>
 
-      {/* Live Catalog Metrics */}
+      {/* Separate Floating Catalog Metric Cards */}
       {!loading && stats.total > 0 && (
-        <section className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
-          <Reveal>
-            <div className="grid gap-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-lg shadow-slate-900/5 sm:grid-cols-3">
-              <div className="text-center sm:border-r sm:border-slate-100">
-                <p className="text-3xl font-bold text-emerald-700">{stats.total}</p>
-                <p className="mt-1 text-sm font-medium text-slate-800">
-                  Scholarships in Catalog
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Synced from official sites &amp; StudyQA
-                </p>
-              </div>
-              <div className="text-center sm:border-r sm:border-slate-100">
-                <p className="text-3xl font-bold text-teal-600">{stats.countries}</p>
-                <p className="mt-1 text-sm font-medium text-slate-800">
-                  Study Destinations
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Filterable by country, level &amp; funding
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="text-3xl font-bold text-amber-600">
-                  {stats.withRequirements}
-                </p>
-                <p className="mt-1 text-sm font-medium text-slate-800">
-                  With Published Rules
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  {stats.withDeadlines} with tracked deadlines
-                </p>
-              </div>
+        <section
+          ref={statsSectionRef}
+          className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6"
+        >
+          <div className="grid gap-5 sm:grid-cols-3">
+            <div ref={statCard0Ref} className="will-change-transform">
+              <Reveal delay={0}>
+                <div className="rounded-2xl border border-emerald-100/90 bg-white/95 p-6 text-center shadow-lg shadow-emerald-950/5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <p className="text-3xl font-bold text-emerald-700">{stats.total}</p>
+                  <p className="mt-1.5 text-sm font-semibold text-slate-800">
+                    Scholarships in Catalog
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Synced from official sites &amp; StudyQA
+                  </p>
+                </div>
+              </Reveal>
             </div>
-          </Reveal>
+
+            <div ref={statCard1Ref} className="will-change-transform">
+              <Reveal delay={90}>
+                <div className="rounded-2xl border border-teal-100/90 bg-white/95 p-6 text-center shadow-lg shadow-emerald-950/5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <p className="text-3xl font-bold text-teal-600">{stats.countries}</p>
+                  <p className="mt-1.5 text-sm font-semibold text-slate-800">
+                    Study Destinations
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Filterable by country, level &amp; funding
+                  </p>
+                </div>
+              </Reveal>
+            </div>
+
+            <div ref={statCard2Ref} className="will-change-transform">
+              <Reveal delay={180}>
+                <div className="rounded-2xl border border-amber-100/90 bg-white/95 p-6 text-center shadow-lg shadow-emerald-950/5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <p className="text-3xl font-bold text-amber-600">
+                    {stats.withRequirements}
+                  </p>
+                  <p className="mt-1.5 text-sm font-semibold text-slate-800">
+                    With Published Rules
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {stats.withDeadlines} with tracked deadlines
+                  </p>
+                </div>
+              </Reveal>
+            </div>
+          </div>
         </section>
       )}
 
