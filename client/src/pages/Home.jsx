@@ -14,69 +14,21 @@ const DEGREE_LABELS = Object.fromEntries(
 const HOW_IT_WORKS = [
   {
     step: '01',
-    title: 'Build Your Academic Profile',
+    title: 'Build Your Profile',
     description:
-      'Enter your GPA, degree level, nationality, IELTS score, target countries, and multi-select funding preferences once.',
-    accent: 'from-emerald-600 to-emerald-700',
+      'Enter your GPA, degree, nationality, IELTS score, countries, and funding preferences once.',
   },
   {
     step: '02',
-    title: 'Transparent Rule-Based Matches',
+    title: 'Rule-Based Matching',
     description:
-      'Every scholarship is evaluated deterministically—clearly showing Met, Missing, and Unknown criteria with zero hidden guesswork.',
-    accent: 'from-teal-500 to-emerald-600',
+      'Every scholarship is checked transparently into Met, Missing, and Unknown without guesswork.',
   },
   {
     step: '03',
-    title: 'Track Deadlines & Apply Confidently',
+    title: 'Track & Apply',
     description:
-      'Inspect published official requirements right on each card, read AI plain-language summaries, and manage saved applications.',
-    accent: 'from-amber-500 to-orange-500',
-  },
-];
-
-const HIGHLIGHTS = [
-  {
-    title: 'Deterministic eligibility engine',
-    description:
-      'Code checks hard and soft rules consistently so you know exactly why an award fits or what still needs confirmation.',
-    tone: 'bg-emerald-50 text-emerald-700',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.8}
-        d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
-      />
-    ),
-  },
-  {
-    title: 'Published source requirements',
-    description:
-      'View verified eligibility rules alongside direct official provider links—never replacing real rules with AI hallucinations.',
-    tone: 'bg-teal-50 text-teal-600',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.8}
-        d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
-      />
-    ),
-  },
-  {
-    title: 'Deadline urgency tracking',
-    description:
-      'Filter upcoming intakes, organize application statuses, and stay ahead of closing windows across multiple countries.',
-    tone: 'bg-amber-50 text-amber-600',
-    icon: (
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={1.8}
-        d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
-      />
-    ),
+      'Read published source requirements, check deadlines, and manage saved applications.',
   },
 ];
 
@@ -123,7 +75,7 @@ function Reveal({ children, className = '', delay = 0 }) {
       className={`transition-all duration-700 ${
         visible
           ? 'opacity-100 translate-y-0 scale-100'
-          : 'opacity-0 translate-y-10 scale-[0.97]'
+          : 'opacity-0 translate-y-8 scale-[0.97]'
       } ${className}`}
     >
       {children}
@@ -136,7 +88,6 @@ export function Home() {
   const [scholarships, setScholarships] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Refs for GPU-accelerated 60fps parallax without React re-renders
   const heroBgRef = useRef(null);
   const heroOrbLeftRef = useRef(null);
   const heroOrbRightRef = useRef(null);
@@ -150,20 +101,12 @@ export function Home() {
   const statCard1Ref = useRef(null);
   const statCard2Ref = useRef(null);
 
-  const showcaseSectionRef = useRef(null);
-  const showcaseRingARef = useRef(null);
-  const showcaseRingBRef = useRef(null);
-  const showcaseLeftCardRef = useRef(null);
-  const showcaseRightCardRef = useRef(null);
-
   const stepsSectionRef = useRef(null);
+  const stepsRingARef = useRef(null);
+  const stepsRingBRef = useRef(null);
   const stepCard0Ref = useRef(null);
   const stepCard1Ref = useRef(null);
   const stepCard2Ref = useRef(null);
-
-  const ctaSectionRef = useRef(null);
-  const ctaRingARef = useRef(null);
-  const ctaRingBRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -202,7 +145,6 @@ export function Home() {
     const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
     const applyParallax = (sy) => {
-      // Hero section opposing depth layers
       const drift = Math.min(sy, 720);
       if (heroBgRef.current) {
         heroBgRef.current.style.transform = `translate3d(0, ${drift * 0.34}px, 0)`;
@@ -228,7 +170,6 @@ export function Home() {
         heroChipBottomRef.current.style.transform = `translate3d(${drift * 0.08}px, ${drift * -0.38}px, 0)`;
       }
 
-      // Separate floating catalog metric cards
       if (statsSectionRef.current) {
         const p = getViewportProgress(statsSectionRef.current);
         if (statCard0Ref.current) {
@@ -242,45 +183,22 @@ export function Home() {
         }
       }
 
-      // Dark parallax showcase band
-      if (showcaseSectionRef.current) {
-        const p = getViewportProgress(showcaseSectionRef.current);
-        if (showcaseRingARef.current) {
-          showcaseRingARef.current.style.transform = `translate3d(${p * 70}px, ${p * -45}px, 0) rotate(${p * 18}deg)`;
-        }
-        if (showcaseRingBRef.current) {
-          showcaseRingBRef.current.style.transform = `translate3d(${p * -60}px, ${p * 55}px, 0) rotate(${p * -15}deg)`;
-        }
-        if (showcaseLeftCardRef.current) {
-          showcaseLeftCardRef.current.style.transform = `translate3d(${-p * 18}px, ${p * -28}px, 0)`;
-        }
-        if (showcaseRightCardRef.current) {
-          showcaseRightCardRef.current.style.transform = `translate3d(${p * 18}px, ${p * 28}px, 0)`;
-        }
-      }
-
-      // Staggered 3-step cards opposing vertical cascade
       if (stepsSectionRef.current) {
         const p = getViewportProgress(stepsSectionRef.current);
+        if (stepsRingARef.current) {
+          stepsRingARef.current.style.transform = `translate3d(${p * 65}px, ${p * -40}px, 0)`;
+        }
+        if (stepsRingBRef.current) {
+          stepsRingBRef.current.style.transform = `translate3d(${p * -55}px, ${p * 45}px, 0)`;
+        }
         if (stepCard0Ref.current) {
-          stepCard0Ref.current.style.transform = `translate3d(0, ${p * -26}px, 0)`;
+          stepCard0Ref.current.style.transform = `translate3d(0, ${p * -24}px, 0)`;
         }
         if (stepCard1Ref.current) {
           stepCard1Ref.current.style.transform = `translate3d(0, ${p * 6}px, 0)`;
         }
         if (stepCard2Ref.current) {
-          stepCard2Ref.current.style.transform = `translate3d(0, ${p * 32}px, 0)`;
-        }
-      }
-
-      // Closing CTA parallax rings
-      if (ctaSectionRef.current) {
-        const p = getViewportProgress(ctaSectionRef.current);
-        if (ctaRingARef.current) {
-          ctaRingARef.current.style.transform = `translate3d(${p * 45}px, ${p * -35}px, 0)`;
-        }
-        if (ctaRingBRef.current) {
-          ctaRingBRef.current.style.transform = `translate3d(${p * -45}px, ${p * 35}px, 0)`;
+          stepCard2Ref.current.style.transform = `translate3d(0, ${p * 28}px, 0)`;
         }
       }
     };
@@ -308,9 +226,7 @@ export function Home() {
 
       applyParallax(currentY);
 
-      const needMoreFrames =
-        wheelActive || Math.abs((window.scrollY || 0) - currentY) >= 0.5;
-      if (needMoreFrames) {
+      if (wheelActive || Math.abs((window.scrollY || 0) - currentY) >= 0.5) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -378,13 +294,10 @@ export function Home() {
     const withRequirements = scholarships.filter(
       (s) => Array.isArray(s.otherRequirements) && s.otherRequirements.length > 0
     ).length;
-    const withDeadlines = scholarships.filter((s) => Boolean(s.deadline)).length;
-
     return {
       total: scholarships.length,
       countries: countries.size,
       withRequirements,
-      withDeadlines,
     };
   }, [scholarships]);
 
@@ -401,7 +314,7 @@ export function Home() {
 
   return (
     <div className="overflow-x-hidden">
-      {/* Parallax Hero Section */}
+      {/* Hero Section */}
       <section className="relative isolate overflow-hidden border-b border-emerald-100/80 bg-gradient-to-br from-[#F8FAF9] via-emerald-50/75 to-amber-50/45">
         <div
           aria-hidden="true"
@@ -445,11 +358,11 @@ export function Home() {
               eligibility
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Build your academic profile once, inspect real published requirements side-by-side, and track international deadlines with complete clarity.
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Match your academic profile against published requirements and track deadlines without guesswork.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 flex flex-wrap items-center gap-3.5">
               {isAuthenticated ? (
                 <>
                   <Link
@@ -520,35 +433,19 @@ export function Home() {
                 </Link>
               </p>
             ) : (
-              <>
-                <p className="mt-4 text-xs text-slate-600">
-                  Already have an account?{' '}
-                  <Link
-                    to="/login"
-                    className="font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
-                  >
-                    Sign in &rarr;
-                  </Link>
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-600">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                    Deterministic rules (no guessing)
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-emerald-600" />
-                    Direct official provider links
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-amber-500" />
-                    Free student workspace
-                  </span>
-                </div>
-              </>
+              <p className="mt-4 text-xs text-slate-600">
+                Already have an account?{' '}
+                <Link
+                  to="/login"
+                  className="font-semibold text-emerald-700 hover:text-emerald-900 hover:underline"
+                >
+                  Sign in &rarr;
+                </Link>
+              </p>
             )}
           </div>
 
-          {/* Hero Parallax Graduate Graphic Stage (unboxed) */}
+          {/* Hero Parallax Graduate Graphic Stage */}
           <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
             <div
               ref={heroCardRef}
@@ -561,54 +458,40 @@ export function Home() {
               />
             </div>
 
-            {/* Top-left opposing parallax verification badge */}
+            {/* Top-left floating chip */}
             <div
               ref={heroChipTopRef}
-              className="absolute -top-4 left-2 hidden items-center gap-2.5 rounded-2xl border border-emerald-100 bg-white/95 px-3.5 py-2.5 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute -top-3 left-2 hidden items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3.5 py-2 shadow-lg shadow-slate-900/10 backdrop-blur sm:flex will-change-transform"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
               </span>
-              <div>
-                <p className="text-xs font-semibold text-slate-900">
-                  Rule-Verified Breakdown
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  Met · Missing · Unknown
-                </p>
-              </div>
+              <span className="text-xs font-semibold text-slate-900">
+                Rule-Verified Breakdown
+              </span>
             </div>
 
-            {/* Bottom-right opposing parallax catalog badge */}
+            {/* Bottom-right floating chip */}
             <div
               ref={heroChipBottomRef}
-              className="absolute -bottom-5 right-2 hidden items-center gap-3 rounded-2xl border border-emerald-100 bg-white/95 px-4 py-3 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
+              className="absolute -bottom-4 right-2 hidden items-center gap-2.5 rounded-full border border-emerald-100 bg-white/95 px-4 py-2.5 shadow-lg shadow-emerald-900/10 backdrop-blur sm:flex will-change-transform"
             >
-              <div className="flex -space-x-1.5">
-                <span className="h-3 w-3 rounded-full bg-emerald-700 ring-2 ring-white" />
-                <span className="h-3 w-3 rounded-full bg-teal-500 ring-2 ring-white" />
-                <span className="h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
+              <div className="flex -space-x-1">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-700 ring-2 ring-white" />
+                <span className="h-2.5 w-2.5 rounded-full bg-teal-500 ring-2 ring-white" />
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white" />
               </div>
-              <div>
-                <p className="text-xs font-semibold text-slate-900">
-                  {loading
-                    ? 'Loading catalog...'
-                    : `${stats.total} Scholarships Synced`}
-                </p>
-                <p className="text-[11px] text-slate-500">
-                  {loading
-                    ? 'Connecting to Atlas'
-                    : `Across ${stats.countries} study destinations`}
-                </p>
-              </div>
+              <span className="text-xs font-semibold text-slate-900">
+                {loading ? 'Loading catalog...' : `${stats.total} Scholarships Synced`}
+              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Separate Floating Catalog Metric Cards */}
+      {/* 3 Separate Floating Catalog Metric Cards */}
       {!loading && stats.total > 0 && (
         <section
           ref={statsSectionRef}
@@ -622,9 +505,6 @@ export function Home() {
                   <p className="mt-1.5 text-sm font-semibold text-slate-800">
                     Scholarships in Catalog
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Synced from official sites &amp; StudyQA
-                  </p>
                 </div>
               </Reveal>
             </div>
@@ -635,9 +515,6 @@ export function Home() {
                   <p className="text-3xl font-bold text-teal-600">{stats.countries}</p>
                   <p className="mt-1.5 text-sm font-semibold text-slate-800">
                     Study Destinations
-                  </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Filterable by country, level &amp; funding
                   </p>
                 </div>
               </Reveal>
@@ -652,9 +529,6 @@ export function Home() {
                   <p className="mt-1.5 text-sm font-semibold text-slate-800">
                     With Published Rules
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {stats.withDeadlines} with tracked deadlines
-                  </p>
                 </div>
               </Reveal>
             </div>
@@ -662,112 +536,54 @@ export function Home() {
         </section>
       )}
 
-      {/* Full-Bleed Dark Parallax Depth Showcase Band */}
+      {/* How ScholarMatch Works — Compact Parallax Showcase Band */}
       <section
-        ref={showcaseSectionRef}
-        className="relative isolate mt-16 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 py-20 text-white"
+        ref={stepsSectionRef}
+        className="relative isolate mt-14 overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 py-16 text-white"
       >
-        {/* Opposing geometric orbital parallax rings */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
           <div
-            ref={showcaseRingARef}
-            className="absolute -top-24 -left-24 h-96 w-96 rounded-full border border-emerald-500/20 bg-emerald-600/10 blur-xs will-change-transform"
+            ref={stepsRingARef}
+            className="absolute -top-24 -left-24 h-96 w-96 rounded-full border border-emerald-500/20 bg-emerald-600/10 will-change-transform"
           />
           <div
-            ref={showcaseRingBRef}
-            className="absolute -bottom-28 -right-20 h-[28rem] w-[28rem] rounded-full border border-teal-300/20 bg-teal-400/10 blur-xs will-change-transform"
+            ref={stepsRingBRef}
+            className="absolute -bottom-28 -right-20 h-[26rem] w-[26rem] rounded-full border border-teal-300/20 bg-teal-400/10 will-change-transform"
           />
         </div>
 
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <Reveal>
-              <span className="inline-block rounded-full border border-teal-300/30 bg-teal-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-teal-200">
-                Zero Guesswork Matching
-              </span>
-              <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-4xl">
-                Every criterion separated cleanly into Met, Missing, and Unknown
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed text-emerald-100/90 sm:text-base">
-                Unlike generic scholarship aggregators that hide criteria or guess scores, ScholarMatch checks your exact GPA, IELTS, degree, nationality, and funding preferences deterministically—and links straight to the official announcement.
-              </p>
-            </Reveal>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
-            <div
-              ref={showcaseLeftCardRef}
-              className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md will-change-transform"
-            >
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
-                Verified Rules
-              </p>
-              <p className="mt-2 text-lg font-bold text-white">
-                Transparent Eligibility
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/80">
-                Chevening requirements and StudyQA criteria are shown directly on each card so nothing is buried.
-              </p>
-            </div>
-
-            <div
-              ref={showcaseRightCardRef}
-              className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md sm:mt-8 will-change-transform"
-            >
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-                Multi-Funding Filters
-              </p>
-              <p className="mt-2 text-lg font-bold text-white">
-                Tailored to Your Budget
-              </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/80">
-                Select Full, Partial, or Tuition-Only preferences in your profile to rank and filter scholarships automatically.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Staggered Parallax Step Cards ("How ScholarMatch Works") */}
-      <section ref={stepsSectionRef} className="relative py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Reveal className="mb-12 text-center">
-            <Badge variant="neutral" className="mb-2">
-              Simple 3-Step Workflow
-            </Badge>
-            <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
+          <Reveal className="mb-10 text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
               How ScholarMatch Works
             </h2>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">
-              Built to give honest eligibility clarity—never inventing unstated requirements.
+            <p className="mt-2 text-sm text-emerald-100/85">
+              Honest rule-based checks without guessing hidden criteria.
             </p>
           </Reveal>
 
-          <div className="grid gap-6 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-3">
             {HOW_IT_WORKS.map((item, idx) => (
               <div
                 key={item.step}
                 ref={stepRefs[idx]}
                 className="will-change-transform"
               >
-                <Reveal delay={idx * 100} className="h-full">
-                  <Card className="relative h-full overflow-hidden border-slate-200/90 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-lg">
-                    <div
-                      className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${item.accent}`}
-                    />
-                    <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-bold tracking-wider text-slate-700">
+                <Reveal delay={idx * 90} className="h-full">
+                  <div className="h-full rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-white/15">
+                    <span className="text-xs font-bold tracking-wider text-amber-300">
                       STEP {item.step}
                     </span>
-                    <h3 className="mt-3 text-base font-semibold text-slate-900">
+                    <h3 className="mt-2 text-base font-semibold text-white">
                       {item.title}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                    <p className="mt-1.5 text-sm leading-relaxed text-emerald-100/85">
                       {item.description}
                     </p>
-                  </Card>
+                  </div>
                 </Reveal>
               </div>
             ))}
@@ -777,161 +593,81 @@ export function Home() {
 
       {/* Featured Scholarships Preview */}
       {featured.length > 0 && (
-        <section className="border-y border-slate-200/80 bg-white py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-                  Featured Scholarships
-                </h2>
-                <p className="mt-1 text-sm text-slate-600">
-                  Real awards currently synced in the live catalog.
-                </p>
-              </div>
-              <Link
-                to="/scholarships"
-                className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
-              >
-                View all {stats.total} scholarships &rarr;
-              </Link>
-            </Reveal>
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">
+                Featured Scholarships
+              </h2>
+            </div>
+            <Link
+              to="/scholarships"
+              className="text-sm font-semibold text-emerald-700 hover:text-emerald-900"
+            >
+              View all {stats.total} scholarships &rarr;
+            </Link>
+          </Reveal>
 
-            <div className="grid gap-6 md:grid-cols-3">
-              {featured.map((item, idx) => (
-                <Reveal key={item.id} delay={idx * 110}>
-                  <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-200 hover:shadow-lg">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <DeadlineChip deadline={item.deadline} />
-                        {Array.isArray(item.levels) && item.levels.length > 0 && (
-                          <Badge variant="neutral">
-                            {item.levels
-                              .map((lvl) => DEGREE_LABELS[lvl] || lvl)
-                              .join(', ')}
-                          </Badge>
-                        )}
-                      </div>
-                      <h3 className="mt-3 text-base font-semibold text-slate-900">
-                        <Link
-                          to={`/scholarships/${item.id}`}
-                          className="transition-colors hover:text-emerald-700"
-                        >
-                          {item.title}
-                        </Link>
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {item.provider || 'Not stated'} ·{' '}
-                        {item.country || 'Not stated'}
-                      </p>
-                      <p className="mt-2.5 line-clamp-3 text-sm text-slate-600">
-                        {item.summary ||
-                          'Inspect published criteria and official source details.'}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
-                      <Link
-                        to={`/scholarships/${item.id}`}
-                        className="font-semibold text-emerald-700 hover:text-emerald-900"
-                      >
-                        Inspect criteria &rarr;
-                      </Link>
-                      {item.sourceUrl && (
-                        <a
-                          href={item.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-slate-500 hover:text-slate-800"
-                        >
-                          Official site &nearr;
-                        </a>
+          <div className="grid gap-5 md:grid-cols-3">
+            {featured.map((item, idx) => (
+              <Reveal key={item.id} delay={idx * 90}>
+                <Card className="flex h-full flex-col justify-between gap-4 border-slate-200 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DeadlineChip deadline={item.deadline} />
+                      {Array.isArray(item.levels) && item.levels.length > 0 && (
+                        <Badge variant="neutral">
+                          {item.levels
+                            .map((lvl) => DEGREE_LABELS[lvl] || lvl)
+                            .join(', ')}
+                        </Badge>
                       )}
                     </div>
-                  </Card>
-                </Reveal>
-              ))}
-            </div>
+                    <h3 className="mt-3 text-base font-semibold text-slate-900">
+                      <Link
+                        to={`/scholarships/${item.id}`}
+                        className="transition-colors hover:text-emerald-700"
+                      >
+                        {item.title}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {item.provider || 'Not stated'} · {item.country || 'Not stated'}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                    <Link
+                      to={`/scholarships/${item.id}`}
+                      className="font-semibold text-emerald-700 hover:text-emerald-900"
+                    >
+                      Inspect criteria &rarr;
+                    </Link>
+                    {item.sourceUrl && (
+                      <a
+                        href={item.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-slate-500 hover:text-slate-800"
+                      >
+                        Official site &nearr;
+                      </a>
+                    )}
+                  </div>
+                </Card>
+              </Reveal>
+            ))}
           </div>
         </section>
       )}
 
-      {/* Value Highlights & Parallax CTA Banner */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="grid gap-6 sm:grid-cols-3">
-          {HIGHLIGHTS.map((item, idx) => (
-            <Reveal key={item.title} delay={idx * 90}>
-              <Card className="h-full border-slate-200/90 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
-                <div
-                  className={`mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl ${item.tone}`}
-                >
-                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    {item.icon}
-                  </svg>
-                </div>
-                <h2 className="text-base font-semibold text-slate-900">
-                  {item.title}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                  {item.description}
-                </p>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="mt-16">
-          <div
-            ref={ctaSectionRef}
-            className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-700 via-emerald-800 to-teal-700 px-6 py-12 text-center text-white shadow-xl sm:px-12"
-          >
-            <div
-              ref={ctaRingARef}
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-16 -right-16 h-64 w-64 rounded-full border border-white/20 will-change-transform"
-            />
-            <div
-              ref={ctaRingBRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-20 -left-16 h-72 w-72 rounded-full border border-white/20 will-change-transform"
-            />
-
-            <h2 className="relative text-2xl font-bold sm:text-3xl">
-              Ready to check which scholarships match your profile?
-            </h2>
-            <p className="relative mx-auto mt-2 max-w-xl text-sm text-emerald-100 sm:text-base">
-              Create your profile in under a minute and get an honest criteria breakdown across every synced scholarship.
-            </p>
-            <div className="relative mt-6 flex flex-wrap items-center justify-center gap-3">
-              {isAuthenticated ? (
-                <Link
-                  to="/matches"
-                  className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-base font-semibold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50"
-                >
-                  Open My Matches
-                </Link>
-              ) : (
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center rounded-lg bg-white px-5 py-2.5 text-base font-semibold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50"
-                >
-                  Create Student Account
-                </Link>
-              )}
-              <Link
-                to="/scholarships"
-                className="inline-flex items-center justify-center rounded-lg border border-white/40 bg-transparent px-5 py-2.5 text-base font-medium text-white transition-colors hover:bg-white/10"
-              >
-                Browse All Scholarships
-              </Link>
-            </div>
-          </div>
-        </Reveal>
-
-        <section className="mt-10 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-center text-sm text-amber-900">
+      {/* Disclaimer */}
+      <section className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
+        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-center text-sm text-amber-900">
           Eligibility summaries and scholarship records are a{' '}
           <span className="font-semibold">guide only, check the official site</span>{' '}
           before submitting any application.
-        </section>
+        </div>
       </section>
     </div>
   );
