@@ -439,16 +439,16 @@ export function Home() {
             )}
           </div>
 
-          {/* Hero Parallax Graduate Graphic Stage */}
+          {/* Hero Parallax Graduate Graphic Stage (unboxed) */}
           <div className="relative mx-auto w-full max-w-lg lg:col-span-6 lg:max-w-none">
             <div
               ref={heroCardRef}
-              className="relative rounded-3xl border border-white/80 bg-white/75 p-3 shadow-2xl shadow-indigo-900/15 backdrop-blur-md will-change-transform"
+              className="relative flex items-center justify-center will-change-transform"
             >
               <img
                 src={heroGraduateImg}
                 alt="Illustration of a smiling university graduate in graduation cap and gown holding a rolled degree certificate"
-                className="animate-float-slow aspect-[4/3] w-full rounded-2xl object-cover"
+                className="animate-float-slow aspect-[4/3] w-full object-contain [mask-image:radial-gradient(ellipse_80%_82%_at_50%_50%,black_62%,transparent_97%)] [-webkit-mask-image:radial-gradient(ellipse_80%_82%_at_50%_50%,black_62%,transparent_97%)]"
               />
             </div>
 
