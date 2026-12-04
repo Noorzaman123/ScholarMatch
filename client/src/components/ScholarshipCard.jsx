@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DEGREE_LEVELS, FUNDING_TYPES } from '@shared/constants';
 import { Badge, Button, Card } from './ui/index.js';
@@ -29,6 +30,12 @@ const STATUS_BADGE = {
 };
 
 export function ScholarshipCard({ scholarship, evaluation = null, profile = null }) {
+  const [showRequirements, setShowRequirements] = useState(false);
+
+  const requirementsList = Array.isArray(scholarship.otherRequirements)
+    ? scholarship.otherRequirements.filter(Boolean)
+    : [];
+
   const eligMeta = evaluation
     ? ELIGIBILITY_META[evaluation.eligibility] || ELIGIBILITY_META.unknown
     : null;
@@ -98,6 +105,36 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
 
       {evaluation && <CriteriaBreakdown evaluation={evaluation} />}
 
+      {requirementsList.length > 0 && (
+        <div className="rounded-lg border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-slate-800">
+              Published requirements ({requirementsList.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowRequirements((prev) => !prev)}
+              className="font-medium text-indigo-600 hover:text-indigo-800 cursor-pointer"
+            >
+              {showRequirements ? 'Hide' : 'Show'}
+            </button>
+          </div>
+          {!showRequirements ? (
+            <p className="mt-1 line-clamp-2 text-slate-600">
+              {requirementsList[0]}
+            </p>
+          ) : (
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-slate-700">
+              {requirementsList.map((req, idx) => (
+                <li key={`${scholarship.id}-req-${idx}`} className="leading-relaxed">
+                  {req}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
       {evaluation && (
         <ExplainMatchBox
           scholarship={scholarship}
@@ -129,7 +166,7 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-3">
           {scholarship.attributionUrl && (
             <a
               href={scholarship.attributionUrl}
@@ -138,6 +175,16 @@ export function ScholarshipCard({ scholarship, evaluation = null, profile = null
               className="text-xs font-medium text-slate-500 hover:text-indigo-600"
             >
               StudyQA &nearr;
+            </a>
+          )}
+          {scholarship.sourceUrl && (
+            <a
+              href={scholarship.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-slate-600 hover:text-indigo-600"
+            >
+              Official site &nearr;
             </a>
           )}
           <Link to={`/scholarships/${scholarship.id}`}>

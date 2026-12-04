@@ -19,7 +19,13 @@ import {
   fetchCheveningSource,
   parseCheveningEligibilityRequirements,
 } from '../services/sources/chevening.js';
-import { fetchStudyQaSource } from '../services/sources/studyqa.js';
+import {
+  extractEligibleNationalities,
+  extractFieldsOfStudy,
+  extractLanguageRequirements,
+  extractMinGpa,
+  fetchStudyQaSource,
+} from '../services/sources/studyqa.js';
 import {
   buildScholarshipFilter,
   getScholarshipById,
@@ -1071,5 +1077,24 @@ describe('studyqa adapter and scholarship controller', () => {
     await getScholarshipById({ params: { id: 'not-an-object-id' } }, { status, json });
     expect(status).toHaveBeenCalledWith(400);
     expect(json).toHaveBeenCalledWith({ message: 'Invalid scholarship id.' });
+  });
+
+  it('deterministically extracts explicit GPA, language, fields, and open nationalities from StudyQA text', () => {
+    expect(extractMinGpa('Minimum GPA of 3.5 required.')).toBe(3.5);
+    expect(extractMinGpa('Strong academics required.')).toBeNull();
+
+    expect(extractLanguageRequirements('IELTS 6.5 or JLPT N4 level expected.')).toEqual([
+      { language: 'English', test: 'IELTS', minScore: '6.5' },
+      { language: 'Japanese', test: 'JLPT', minScore: 'N4' },
+    ]);
+
+    expect(extractFieldsOfStudy('Outstanding undergraduate students studying Computer Science.')).toEqual([
+      'Computer Science & Engineering',
+    ]);
+    expect(extractFieldsOfStudy('Open to all research disciplines.')).toEqual(['any']);
+
+    expect(extractEligibleNationalities('Open to students anywhere in the world.', null)).toEqual(['all']);
+    expect(extractEligibleNationalities('Ordinarily resident in a non-G20 country.', null)).toBeNull();
+    expect(extractEligibleNationalities('All nationalities welcome.', 'Asia only')).toBeNull();
   });
 });
